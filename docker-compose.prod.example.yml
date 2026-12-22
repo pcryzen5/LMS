@@ -1,0 +1,106 @@
+# EXAMPLE production-shaped topology. Not tested against a Docker engine in this repository's CI/dev environment.
+# Copy to docker-compose.prod.yml, supply real values via an untracked env file (see .env.example), and review
+# before use. All "CHANGE_ME" values are placeholders, not credentials.
+#
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+#
+# Notes:
+#  - PostgreSQL here is a single container for illustration. For real production use a managed or properly
+#    replicated PostgreSQL with automated backups (see docs/operations-and-recovery.md).
+#  - Redis is OPTIONAL. Without QUEUE_REDIS_URL the PostgreSQL outbox + worker handles background jobs.
+#  - TLS is not terminated here; put a load balancer / ingress in front of `web`.
+name: learnsphere
+
+services:
+  postgres:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:?set POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-learning_platform}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    profiles: ["redis"]          # opt-in: docker compose --profile redis up
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redisdata:/data
+
+  migrate:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+      target: migrate
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-learning_platform}?schema=public
+      SESSION_SECRET: ${SESSION_SECRET:?set SESSION_SECRET (>=32 chars)}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    restart: "no"
+
+  api:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+      target: api
+    restart: unless-stopped
+    env_file: [.env.production]
+    environment:
+      NODE_ENV: production
+      PORT: "5000"
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-learning_platform}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s        # must exceed SHUTDOWN_TIMEOUT_MS
+    volumes:
+      - privatestorage:/app/backend/.private_storage   # local-disk private uploads; see docs/known-limitations.md
+    deploy:
+      replicas: 2                 # stateless API; sessions live in PostgreSQL
+      resources:
+        limits: { cpus: "1.0", memory: 512M }   # illustrative; size from load-test evidence, not from this file
+
+  worker:
+    build:
+      context: .
+      dockerfile: deploy/backend.Dockerfile
+      target: worker
+    restart: unless-stopped
+    env_file: [.env.production]
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://${POSTGRES_USER}:${POSTGRES_PASSWORD}@postgres:5432/${POSTGRES_DB:-learning_platform}?schema=public
+    depends_on:
+      postgres:
+        condition: service_healthy
+      migrate:
+        condition: service_completed_successfully
+    stop_grace_period: 30s
+    volumes:
+      - privatestorage:/app/backend/.private_storage
+
+  web:
+    build:
+      context: .
+      dockerfile: deploy/frontend.Dockerfile
+    restart: unless-stopped
+    depends_on: [api]
+    ports:
+      - "8080:80"
+
+volumes:
+  pgdata:
+  redisdata:
+  privatestorage:

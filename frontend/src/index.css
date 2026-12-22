@@ -1,0 +1,169 @@
+@import './styles/tokens.css';
+@import './styles/liquid-glass.css';
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+body {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  background-color: var(--color-canvas-base);
+  color: var(--color-ink-primary);
+  font-family: var(--font-sans);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+}
+
+::selection {
+  background-color: rgba(18, 165, 163, 0.20);
+  color: var(--color-ink-primary);
+}
+
+/* Accessible focus styling */
+*:focus-visible {
+  outline: 2px solid var(--color-brand-teal-600);
+  outline-offset: 2px;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes slideUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.animate-fade-in {
+  animation: fadeIn var(--duration-normal) var(--ease-liquid) both;
+}
+
+.animate-slide-up {
+  animation: slideUp var(--duration-normal) var(--ease-liquid) both;
+}
+
+@keyframes duoPop {
+  0% {
+    transform: scale(0.92);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.03);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+@keyframes duoShake {
+  0%, 100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-6px);
+  }
+  40% {
+    transform: translateX(6px);
+  }
+  60% {
+    transform: translateX(-4px);
+  }
+  80% {
+    transform: translateX(4px);
+  }
+}
+
+@keyframes duoFloatUp {
+  0% {
+    transform: translateY(8px) scale(0.9);
+    opacity: 0;
+  }
+  25% {
+    transform: translateY(-4px) scale(1.06);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-26px) scale(1);
+    opacity: 0;
+  }
+}
+
+@keyframes duoBounceSlow {
+  0%, 100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-6px);
+  }
+}
+
+@keyframes duoConfettiFall {
+  0% {
+    transform: translateY(-10vh) rotate(0deg);
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(95vh) rotate(540deg);
+    opacity: 0;
+  }
+}
+
+.animate-duo-pop {
+  animation: duoPop 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-duo-shake {
+  animation: duoShake 0.38s ease-in-out;
+}
+
+.animate-duo-float-up {
+  animation: duoFloatUp 1.3s ease-out forwards;
+}
+
+.animate-duo-bounce {
+  animation: duoBounceSlow 1.8s ease-in-out infinite;
+}
+
+.animate-duo-confetti {
+  animation: duoConfettiFall 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-fade-in,
+  .animate-slide-up,
+  .animate-duo-pop,
+  .animate-duo-shake,
+  .animate-duo-float-up,
+  .animate-duo-bounce,
+  .animate-duo-confetti {
+    animation: none !important;
+  }
+}

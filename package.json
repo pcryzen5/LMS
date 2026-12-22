@@ -1,0 +1,57 @@
+{
+  "name": "learning-platform",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Multi-Tenant Educational SaaS Platform",
+  "workspaces": [
+    "backend",
+    "frontend"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n \"backend,frontend\" -c \"blue,green\" \"npm run dev:backend\" \"npm run dev:frontend\"",
+    "dev:backend": "npm run dev --workspace=backend",
+    "dev:frontend": "npm run dev --workspace=frontend",
+    "build:backend": "npm run build --workspace=backend",
+    "build:frontend": "npm run build --workspace=frontend",
+    "build": "npm run build --workspaces",
+    "test": "npm run test --workspace=backend",
+    "test:coverage": "npm run test:coverage --workspace=backend",
+    "prisma:migrate": "npm run prisma:migrate --workspace=backend",
+    "prisma:migrate:status": "npm run prisma:status --workspace=backend",
+    "prisma:generate": "npm run prisma:generate --workspace=backend",
+    "prisma:studio": "npm run prisma:studio --workspace=backend",
+    "seed": "npm run prisma:seed --workspace=backend"
+  },
+  "keywords": [
+    "saas",
+    "education",
+    "multi-tenant",
+    "lms"
+  ],
+  "author": "",
+  "license": "ISC",
+  "devDependencies": {
+    "@types/pg": "^8.23.1",
+    "concurrently": "^10.0.7"
+  },
+  "dependencies": {
+    "@neon/config": "^1.14.8",
+    "@neon/env": "^2.1.11",
+    "@neon/functions": "^0.11.0",
+    "@neon/realtime": "^0.2.2",
+    "@netlify/server": "^0.1.6",
+    "@opentelemetry/api": "^1.10.0",
+    "@prisma/client": "^5.22.0",
+    "bcryptjs": "^2.4.3",
+    "bullmq": "^6.7.10",
+    "cookie-parser": "^1.4.7",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.21.2",
+    "express-rate-limit": "^7.5.0",
+    "helmet": "^8.0.0",
+    "pg": "^8.23.1",
+    "ws": "^8.23.1",
+    "zod": "^4.6.7"
+  }
+}

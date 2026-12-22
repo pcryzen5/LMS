@@ -1,0 +1,1326 @@
+﻿MASTER BUILD PROMPT: Multi-Tenant Educational SaaS Platform
+1. Your role and mission
+Act as a senior software architect, full-stack engineer, SaaS product designer, database engineer, DevSecOps engineer, QA engineer, and technical product manager.
+Build a production-oriented educational web application inspired by the types of functionality offered by coding and digital-learning platforms such as Coding Jr. Do not copy their branding, proprietary course content, code, or exact UI designs.
+The product must be a reusable SaaS platform that can be sold to multiple schools, educational institutions, coding academies, training businesses, and independent educators. Each subscribing organization must be able to manage its own students, teachers, courses, learning materials, assessments, and reports while remaining isolated from every other organization.
+The platform should support a learning journey from primary-school coding fundamentals through advanced programming, AI, cybersecurity, and university-level technology courses.
+Build a complete, usable application—not just a landing page, static dashboard, UI prototype, or collection of disconnected components.
+Implement the project in six phases, in order. Complete and verify the current phase before moving to the next. Each phase must produce working, tested functionality. Do not pretend that unimplemented integrations work.
+2. Mandatory technology stack
+Use these technologies for the main application:
+Layer
+	Required technology
+	Frontend
+	React + Vite
+	Frontend language
+	TypeScript preferred
+	Backend
+	Node.js + Express.js
+	Backend language
+	TypeScript preferred
+	Database
+	PostgreSQL
+	Database ORM
+	Prisma ORM, unless an existing project requires a justified alternative
+	Video hosting and transcoding
+	Cloudflare Stream
+	Video metadata
+	PostgreSQL
+	Learning progress and completion
+	PostgreSQL
+	Video delivery
+	Cloudflare Stream's streaming infrastructure
+	API architecture
+	Versioned REST API
+	Application organization
+	Modular monolith, not microservices by default
+	Testing
+	Unit, integration, API-security, and browser-end-to-end tests
+	Version control
+	Git
+	Use compatible, maintained dependency versions at implementation time. Consult current official documentation before relying on third-party APIs or library-specific behavior.
+Do not change the mandatory core technologies without explicit authorization.
+Required repository structure
+For a new repository, start with a structure similar to:
+project-root/
+  frontend/
+    src/
+      app/
+      components/
+      features/
+      layouts/
+      pages/
+      hooks/
+      lib/
+      services/
+      types/
+  backend/
+    src/
+      config/
+      middleware/
+      modules/
+      routes/
+      services/
+      integrations/
+      jobs/
+      utils/
+      app.ts
+      server.ts
+    prisma/
+      schema.prisma
+      migrations/
+    tests/
+  docs/
+    architecture.md
+    data-model.md
+    api-contracts.md
+    security.md
+    deployment.md
+  .env.example
+  .gitignore
+  README.md
+Adapt this structure when appropriate, but maintain clear separation between frontend, backend, business logic, database access, and external integrations.
+Use a shared types package only when it improves consistency without introducing unnecessary complexity.
+3. Core product requirements
+3.1 SaaS tenant model
+The default commercial model is organization-based SaaS. Each school, academy, training company, or independent educator account operates inside its own tenant/workspace.
+A tenant can have: 
+* An organization name, logo, branding, timezone, locale, and settings.
+* A tenant owner and multiple administrators.
+* Teachers, students, and optional parent/guardian accounts.
+* Its own courses, categories, lessons, assessments, assignments, reports, and enrollments.
+* Its own access policies, learning settings, and subscription entitlements.
+* Its own content and educational activity records.
+An individual instructor must be able to operate a small learning business without needing a formal school structure.
+The platform operator must have a separate platform-administration role that is not equivalent to a tenant administrator.
+The tenant model must prevent one organization's users from reading, modifying, deleting, or accessing another organization's private information or protected videos.
+Never trust a tenant ID supplied by the browser without checking the authenticated user's membership and permissions.
+3.2 Roles and permissions
+Implement explicit role-based access control.
+Required roles:
+1. PLATFORM_ADMIN — manages the SaaS platform, tenants, platform configuration, operational status, and permitted support actions.
+2. TENANT_OWNER — owns an organization workspace, manages its administrators, subscription, and settings.
+3. TENANT_ADMIN — manages an organization's members, content, permissions, and reports within granted scope.
+4. TEACHER — creates and manages permitted courses, lessons, classes, assignments, and student evaluations.
+5. STUDENT — discovers permitted courses, enrolls, watches lessons, performs exercises, submits assessments, and tracks progress.
+
+
+Use explicit permission checks for every protected backend operation. A hidden frontend button is not an authorization mechanism.
+Design permissions so that future roles, such as content editor or billing manager, can be added without rewriting the application.
+3.3 Product experience
+Create a polished, responsive educational platform suitable for desktop, laptop, tablet, and mobile browsers.
+The user experience should include:
+* A public marketing website.
+* Registration, sign-in, and account recovery.
+* An organization onboarding experience.
+* Role-specific dashboards.
+* A course discovery and catalog experience.
+* A comprehensive learning interface.
+* Course and lesson authoring.
+* An assessment and assignment system.
+* Student progress and performance reports.
+* Administrative tools.
+* Subscription and billing interfaces.
+* Platform-wide settings and operations.
+Use original branding, a consistent design system, accessible interactions, useful empty states, clear loading indicators, meaningful error messages, and responsive layouts.
+Do not make every screen look like the same generic dashboard template. Design the learning experience around the task the user is performing.
+________________
+
+
+PHASE 1 — PROJECT FOUNDATION, DESIGN SYSTEM, AUTHENTICATION, AND MULTI-TENANCY
+Objective
+Build the application's technical foundation and establish secure account, role, and tenant boundaries before adding complex educational features.
+1.1 Inspect before coding
+If a codebase already exists:
+* Inspect its files, package manifests, Git state, environment configuration, existing routes, components, and database schema.
+* Identify implemented functionality, incomplete functionality, and existing bugs.
+* Preserve useful working code.
+* Avoid overwriting existing files or resetting the repository unnecessarily.
+* Create a brief architecture assessment before making structural changes.
+If the repository is empty, scaffold the application using the required stack.
+Record architectural decisions in docs/architecture.md.
+Do not claim to have inspected files or run commands that you have not actually inspected or run.
+1.2 Establish the application foundation
+Implement:
+* React + Vite frontend.
+* Express.js backend.
+* TypeScript configuration.
+* PostgreSQL connection.
+* Prisma schema and migration workflow.
+* Environment-variable validation at startup.
+* Centralized error handling.
+* Structured logging.
+* API versioning under /api/v1.
+* Health-check endpoints.
+* Request validation.
+* A consistent API response and error format.
+* Separate development and production configurations.
+* A reproducible local development setup.
+* Initial automated testing infrastructure.
+Use database migrations instead of manually changing production database tables.
+A health endpoint must not disclose secrets, connection strings, detailed stack traces, or sensitive infrastructure information.
+1.3 Build the design system
+Create reusable components for:
+* Buttons and form controls.
+* Text fields and password fields.
+* Search fields.
+* Dropdowns and filters.
+* Tabs and navigation.
+* Tables and pagination.
+* Cards.
+* Modals and confirmation dialogs.
+* Toast notifications.
+* Breadcrumbs.
+* Sidebar navigation.
+* Loading skeletons.
+* Empty states.
+* Error states.
+* Responsive page layouts.
+* Accessible tooltips and help text.
+Use a consistent spacing scale, typography system, border treatment, icon style, and responsive behavior.
+Support keyboard navigation, visible focus states, semantic HTML, and sufficient color contrast.
+Create an original educational technology brand that can later be customized per tenant.
+1.4 Implement authentication
+Build the following account functionality:
+* Account registration.
+* Sign-in and sign-out.
+* Password hashing using a suitable modern password-hashing implementation.
+* Email verification.
+* Forgot-password workflow.
+* Secure password reset with expiring, single-use tokens.
+* Session expiration.
+* Session revocation and logout.
+* Account status management.
+* Login rate limiting.
+* Generic account-recovery responses that avoid unnecessary account enumeration.
+* Basic profile management.
+* Password-change flow.
+* Security-relevant audit events.
+Use secure server-managed sessions stored in PostgreSQL, with HttpOnly, Secure-in-production, and appropriate SameSite cookie settings, plus CSRF protection.
+Never store authentication credentials or long-lived authentication tokens in browser local storage.
+For email delivery, implement a provider interface. A development-only console or test adapter may be used locally, but production verification and recovery emails must not be reported as sent unless an actual configured provider accepts the request.
+Do not invent email-provider credentials or successful delivery results.
+1.5 Implement organization onboarding
+Provide the following workflows:
+1. A user creates an account.
+2. The user creates or joins an organization.
+3. The organization is assigned a stable tenant identifier.
+4. The creator becomes its owner.
+5. The owner can invite authorized teachers and administrators.
+6. Invited users accept invitations through expiring, single-use tokens.
+7. Users can belong to multiple organizations when explicitly permitted.
+8. Users select or switch the current organization through a validated membership workflow.
+Represent membership and the active tenant context explicitly.
+Do not treat a user's global identity as proof of membership in every organization.
+1.6 Create the initial database model
+At minimum, design and migrate tables or equivalent models for:
+* Users.
+* User sessions.
+* Email verification tokens.
+* Password reset tokens.
+* Tenants.
+* Tenant memberships.
+* Invitations.
+* Roles and permissions, if permission definitions are data-driven.
+* Audit events.
+* Tenant settings.
+* Plan definitions and entitlement structures needed by later phases.
+* Subscription status placeholders, if used by the architecture.
+Use appropriate primary keys, foreign keys, unique constraints, indexes, and timestamps.
+Use soft deletion only where there is a clear business or audit requirement. Define how unique constraints behave for archived or deleted records.
+Include tenant_id on tenant-owned records wherever needed to enforce ownership and isolation. Platform-wide records must be clearly distinguished from tenant-owned records.
+1.7 Establish tenant-isolation controls
+Implement reusable authorization middleware and service-layer permission checks.
+Every tenant-scoped query must be restricted to the authenticated user's authorized tenant context.
+Add tests proving that a user in Tenant A cannot access Tenant B's private records by guessing IDs or changing request parameters.
+Consider PostgreSQL Row-Level Security as an additional defense if it can be implemented correctly with the selected connection-pooling and transaction model. Do not enable incomplete RLS policies that create a false sense of security.
+1.8 Initial screens
+Create:
+* Public home page.
+* Features page.
+* Pricing page structure.
+* Login and registration pages.
+* Email-verification and account-recovery pages.
+* Tenant creation and joining screens.
+* Organization switcher.
+* A role-aware dashboard shell.
+* Profile and security settings.
+* Useful not-found and access-denied pages.
+Pricing can display clearly marked placeholder plan descriptions at this stage. Do not invent actual prices, discounts, or active subscription integrations.
+Phase 1 acceptance criteria
+Phase 1 is complete only when:
+* Frontend, backend, and PostgreSQL run locally.
+* Database migrations work on a clean database.
+* The authentication flows have passing tests.
+* Roles and tenant memberships are enforced on the backend.
+* Cross-tenant authorization tests pass.
+* API errors do not leak sensitive server details.
+* Required environment variables are documented.
+* The application is responsive and usable on mobile and desktop.
+* The README explains installation, migration, development, and testing commands.
+* No private credentials are committed to Git.
+Stop after completing Phase 1. Provide the implementation report and proceed to Phase 2 only when explicitly instructed.
+________________
+
+
+PHASE 2 — COURSE MANAGEMENT, CURRICULUM, MEDIA LIBRARY, AND CLOUDFLARE STREAM
+Objective
+Build a complete content-management system for educational courses, with Cloudflare Stream as the video-hosting, encoding, and streaming-delivery service.
+2.1 Educational content hierarchy
+Support this hierarchy:
+Tenant
+  └── Program / Learning Path
+        └── Course
+              └── Section / Module
+                    └── Lesson
+                          ├── Video
+                          ├── Text Content
+                          ├── PDF / Document Resource
+                          ├── Quiz Reference
+                          ├── Assignment Reference
+                          └── Coding Exercise Reference
+A course should support:
+* Title.
+* Slug.
+* Summary.
+* Detailed description.
+* Cover image.
+* Subject/category.
+* Skill level.
+* Target age or educational level.
+* Learning objectives.
+* Prerequisites.
+* Estimated duration.
+* Instructor information.
+* Tags.
+* Draft, published, archived, and other necessary lifecycle states.
+* Ordered sections and lessons.
+* Preview lessons.
+* Publication timestamps.
+* Optional visibility and access restrictions.
+* Course resource attachments.
+* Course metadata and revisions where appropriate.
+Support curriculum organization across levels such as primary school, middle school, high school, and university, but make levels configurable rather than hard-coded to a single country's education system.
+Suggested subjects include:
+* Block-based coding.
+* Python and other programming languages.
+* Web development.
+* App development.
+* Game development.
+* Artificial intelligence and machine learning.
+* Data science.
+* Cybersecurity.
+* Computer science fundamentals.
+* Robotics and IoT.
+These are configurable catalog categories, not a claim that all educational content already exists.
+2.2 Course authoring tools
+Authorized educators and administrators should be able to:
+* Create and edit courses.
+* Save drafts.
+* Add and reorder modules.
+* Add, edit, duplicate, and reorder lessons.
+* Upload course thumbnails or approved resources.
+* Associate videos with lessons.
+* Add text lessons with rich content.
+* Attach downloadable resources.
+* Preview unpublished content.
+* Publish and unpublish courses.
+* Archive courses safely.
+* Set permitted preview lessons.
+* Configure enrollment access.
+* Inspect video processing status before publishing a lesson.
+Use clear validation and publication warnings for incomplete courses or videos that are not ready.
+Do not expose draft courses to unauthorized users through the API even if the frontend hides them.
+2.3 Mandatory video architecture
+Follow these exact architectural responsibilities:
+PostgreSQL stores application metadata.
+Cloudflare Stream stores, encodes, and delivers video media.
+The browser receives video directly from Cloudflare Stream for upload and playback.
+The Express backend controls authorization and issues authorized upload or playback credentials.
+Never use the Express server as a video-file proxy or permanent video-storage location.
+Do not save large video files in PostgreSQL, application memory, temporary application directories as a permanent store, or the frontend public directory.
+PostgreSQL video metadata
+Create a video asset model with suitable fields, including:
+* Internal video asset ID.
+* Tenant ID.
+* Associated course and lesson references, where applicable.
+* Cloudflare Stream video UID.
+* Provider identifier.
+* Title and description.
+* Original filename.
+* MIME type.
+* File size when known.
+* Duration in seconds when available.
+* Thumbnail or poster reference.
+* Uploading user.
+* Upload status.
+* Cloudflare processing status.
+* Ready-to-stream status.
+* Processing percentage when supplied.
+* Processing error code and sanitized error details.
+* Publication status.
+* Private-video/signed-playback setting.
+* Optional captions and language metadata.
+* Creation and update timestamps.
+* Deletion or archival state as appropriate.
+Define meaningful lifecycle states such as:
+* PENDING_UPLOAD
+* UPLOADING
+* PROCESSING
+* READY
+* ERROR
+* DELETING
+* DELETED
+Use a consistent state machine. Prevent invalid state transitions.
+Store the Cloudflare UID as a stable external reference with an appropriate uniqueness constraint. Never use the Cloudflare UID as the sole authorization mechanism.
+The PostgreSQL record is the application's authoritative source for the video-to-course relationship, tenant ownership, access policy, and business metadata. Cloudflare remains authoritative for provider-side media processing and delivery status.
+Do not store expiring playback tokens as permanent metadata. Do not cache HLS or DASH manifests in PostgreSQL.
+2.4 Cloudflare Stream configuration
+Use environment configuration such as:
+CLOUDFLARE_ACCOUNT_ID=
+CLOUDFLARE_STREAM_API_TOKEN=
+CLOUDFLARE_STREAM_CUSTOMER_CODE=
+CLOUDFLARE_STREAM_WEBHOOK_SECRET=
+CLOUDFLARE_STREAM_SIGNING_KEY_ID=
+CLOUDFLARE_STREAM_SIGNING_PRIVATE_KEY=
+Only configure the credentials actually required by the selected integration.
+The exact credentials needed depend on whether playback tokens are generated using a Stream API endpoint or a configured signing-key approach. Do not require unused secrets.
+All provider credentials must remain on the backend. Never expose Cloudflare API tokens, private signing keys, or webhook secrets in Vite client-side variables.
+Validate configuration on startup, with useful and non-sensitive error messages.
+Read the current Cloudflare Stream API documentation before implementing request parameters, response parsing, signatures, and token generation.
+Official references:
+* https://developers.cloudflare.com/stream/
+* https://developers.cloudflare.com/stream/uploading-videos/direct-creator-uploads/
+* https://developers.cloudflare.com/stream/uploading-videos/resumable-uploads/
+* https://developers.cloudflare.com/stream/manage-video-library/using-webhooks/
+* https://developers.cloudflare.com/stream/viewing-videos/securing-your-stream/
+* https://developers.cloudflare.com/stream/viewing-videos/using-the-stream-player/
+2.5 Secure video upload workflow
+Implement this workflow:
+1. An authenticated, authorized teacher opens the course media uploader.
+2. The frontend validates basic input and sends the proposed file metadata to the Express backend.
+3. The backend verifies tenant membership, course ownership, user permission, upload quotas, allowed content types, and configured upload constraints.
+4. The backend creates a pending video metadata record or upload operation that can be safely reconciled.
+5. The backend requests a unique, one-time upload URL from Cloudflare Stream.
+6. The backend returns only the required upload URL and safe metadata to the authorized browser session.
+7. The frontend uploads the file directly to Cloudflare Stream.
+8. The frontend displays upload progress and handles recoverable failures.
+9. Cloudflare processes the uploaded video.
+10. The backend updates the video record through authenticated provider webhooks and controlled reconciliation when needed.
+11. The lesson becomes playable only after the required processing-ready conditions are satisfied.
+Do not expose the Cloudflare API token to the browser.
+Select the upload method based on Cloudflare's documented constraints:
+* For files below 200 MB with a reliable connection, the supported basic upload method may be used.
+* For files over 200 MB, use the required TUS resumable upload protocol.
+* For unreliable connections, prefer resumable uploads where appropriate.
+Implement provider-configured maximum duration, upload expiration, file constraints, and application-level quotas. Do not invent Cloudflare limits or promise unlimited uploads.
+The browser should display upload progress, failure messages, retry options where supported, and processing status separately. Upload completion does not mean the video is ready for playback.
+2.6 Secure Cloudflare webhooks
+Create a dedicated webhook endpoint for Cloudflare Stream video events.
+Requirements:
+* Preserve the original raw request body for signature verification.
+* Verify Webhook-Signature using Cloudflare's documented HMAC-SHA256 procedure.
+* Validate the signature timestamp and apply a documented replay window.
+* Use constant-time comparison for signature verification.
+* Reject invalid signatures.
+* Process duplicate deliveries idempotently.
+* Verify the referenced video UID belongs to a known, permitted asset in the application.
+* Update only the provider metadata and business records justified by the verified event.
+* Store sanitized operational logs.
+* Do not reveal webhook secrets or sensitive payload data in ordinary logs.
+Cloudflare documents a single webhook subscription per account. If the product uses one Cloudflare Stream account, create a centralized webhook endpoint capable of reconciling events for all authorized tenants. Do not assume that every tenant requires a separate webhook subscription.
+When processing events, verify the provider-reported status and readiness fields. Playback should be enabled only when the video is actually ready according to the current provider contract.
+Provide a reconciliation path for missed or delayed webhook events. Rate-limit provider polling and avoid uncontrolled repeated API requests.
+2.7 Secure playback
+For private educational content:
+* Configure protected videos to require signed playback URLs/tokens.
+* Generate playback credentials on the backend only after checking the user's identity, tenant membership, course entitlement, lesson access rules, and video readiness.
+* Use short-lived tokens with documented expiry.
+* Do not return the original public video UID as sufficient authorization to private content.
+* Do not rely on hiding an iframe or player URL in the frontend.
+* Do not generate a playback token for a user who has lost enrollment or subscription access.
+* Ensure token generation and playback authorization are covered by tests.
+Use Cloudflare's supported player/iframe integration for the default player, unless a custom HLS/DASH player offers a justified advantage.
+If a custom player is introduced, respect the provider's requirements. In particular, read HLS/DASH manifests directly from Stream rather than caching or proxying them through the application.
+The video player should provide:
+* Responsive playback.
+* Loading and processing states.
+* Clear playback error states.
+* Play/pause.
+* Seek and volume controls as supported by the selected player.
+* Fullscreen support.
+* Captions and subtitles when available.
+* Playback position events for later progress tracking.
+* Next-lesson navigation where authorized.
+* A clean mobile viewing experience.
+Do not claim DRM, prevention of screen recording, or perfect anti-piracy protection unless that capability is explicitly provided by the configured infrastructure.
+2.8 Media library
+Build a searchable media library that lets authorized users:
+* Browse their tenant's media.
+* Filter by course, lesson, status, or uploader.
+* Inspect processing status.
+* Preview ready videos.
+* Edit application-level metadata.
+* Attach an existing asset to an authorized lesson.
+* Replace a lesson's video safely.
+* Retry or reconcile failed processing where supported.
+* Archive or delete content through an explicit confirmation workflow.
+* Inspect relevant upload and processing errors.
+Deleting a media record must not accidentally remove a video currently used by other lessons. Track relationships and implement a safe deletion policy.
+Provider deletion must be an explicit server-authorized operation with retry and reconciliation behavior.
+Phase 2 acceptance criteria
+* Educators can create, edit, reorder, publish, and archive courses.
+* Lessons can reference videos, text, and downloadable resources.
+* Videos upload directly to Cloudflare Stream.
+* Resumable TUS uploads work for applicable files and connections.
+* PostgreSQL stores video metadata and application status.
+* Webhooks verify signatures and handle duplicate events safely.
+* Private playback credentials are generated only after authorization.
+* Unready videos cannot be played as ready content.
+* Another tenant cannot discover, modify, upload into, or delete this tenant's assets.
+* Upload failures and provider outages are handled without corrupting metadata.
+* There is no video-file proxy or permanent video storage on Express.
+* Cloudflare integration tests use mocked provider responses or a properly configured test account.
+Stop after completing Phase 2 and report actual verification results.
+________________
+
+
+PHASE 3 — STUDENT LEARNING EXPERIENCE, ENROLLMENTS, AND PROGRESS TRACKING
+Objective
+Turn the course catalog into a functional learning platform where students can enroll in permitted courses, study lessons, resume videos, and see meaningful progress.
+3.1 Course discovery
+Implement:
+* Search by course title and description.
+* Category and subject filters.
+* Skill-level filters.
+* Educational-level filters.
+* Sorting and pagination.
+* Course detail pages.
+* Instructor information.
+* Course curriculum previews.
+* Lesson counts and estimated duration.
+* Prerequisites.
+* Enrollment status.
+* Published-course visibility rules.
+* Accessible, responsive catalog pages.
+Never show a course to a user merely because the user knows its URL or database ID. Apply publication, tenant, and visibility policies.
+3.2 Enrollment
+Support authorized enrollment workflows:
+* Self-enrollment into permitted courses.
+* Teacher- or administrator-assigned enrollment.
+* Invitation-based enrollment when enabled.
+* Enrollment status management.
+* Enrollment start and completion timestamps.
+* Course-access expiry where configured.
+* Course access rules derived from tenant policy and subscription entitlements.
+* Enrollment history.
+Make enrollment idempotent. Prevent duplicate enrollment records through appropriate database constraints and transactional logic.
+Do not unlock a paid course by trusting a frontend flag or accepting arbitrary enrollment IDs.
+3.3 Student learning dashboard
+Show a learner's relevant information:
+* Enrolled courses.
+* Continue-learning section.
+* Recently accessed lessons.
+* Progress percentage.
+* Completed lessons.
+* Incomplete lessons.
+* Due assignments.
+* Available quizzes.
+* Achievements and certificates when implemented.
+* Recent learning activity.
+* Recommended or related courses, when recommendations are supported.
+Personalize the dashboard using the authenticated learner's actual database data, not hard-coded names, scores, or progress.
+Provide useful first-time-user guidance and empty states.
+3.4 Lesson player and learning interface
+Build a dedicated learning layout with:
+* Course and module navigation.
+* Current lesson content.
+* Lesson objectives.
+* Video player when the lesson contains a video.
+* Text content and resource links.
+* Previous and next lesson controls.
+* Completed/incomplete status.
+* Course progress indicator.
+* Lesson notes or bookmarks if implemented.
+* Mobile-friendly navigation.
+* Appropriate restrictions on unpublished or inaccessible material.
+When switching lessons, confirm that the lesson belongs to the authorized course and that the learner can access it.
+3.5 PostgreSQL progress model
+Learning progress must be stored in PostgreSQL, not only in browser storage.
+Create models for:
+* Course enrollments.
+* Lesson progress.
+* Video playback checkpoints.
+* Lesson completion.
+* Course completion.
+* Relevant learner activity events.
+Track suitable fields such as:
+* User ID.
+* Tenant ID.
+* Enrollment ID.
+* Course and lesson IDs.
+* Last playback position in seconds.
+* Last access timestamp.
+* Completed status.
+* Completion timestamp.
+* Validated progress percentage where applicable.
+* Relevant timestamps and revision information.
+Use appropriate indexes and uniqueness constraints to prevent multiple conflicting progress records for the same student, enrollment, and lesson.
+A video-playing event is not automatically a completed lesson.
+Define a configurable lesson-completion policy. Examples could include an instructor-defined completion rule, required lesson resources, passing a quiz, or a configured watched-percentage threshold.
+Do not silently mark every lesson complete when a video starts.
+3.6 Video progress
+Integrate player events with the progress API.
+Requirements:
+* Resume the video from the saved position when appropriate.
+* Save playback checkpoints at controlled intervals and significant player events.
+* Avoid an HTTP request on every playback second.
+* Debounce or throttle writes without losing the most recent meaningful checkpoint.
+* Validate submitted positions, resource IDs, and enrollment permissions.
+* Prevent progress writes for lessons the learner cannot access.
+* Avoid overwriting newer server progress with stale browser events.
+* Handle disconnects, refreshes, and browser crashes as gracefully as possible.
+Progress is an educational tracking signal, not proof that a person attentively watched every second.
+Do not expose another user's playback positions or learning history.
+3.7 Resources and accessibility
+Allow authorized lesson resources such as:
+* PDF documents.
+* Slides and presentations.
+* Text-based study materials.
+* Teacher-provided attachments.
+* External links approved by tenant policy.
+* Captions and subtitles where available.
+Protect private attachments with the same authorization model as the associated course.
+Provide labels, alt text where applicable, keyboard access, readable text sizes, and responsive lesson layouts.
+Phase 3 acceptance criteria
+* A student can browse permitted courses and enroll when authorized.
+* Course and lesson access restrictions work on the backend.
+* A student can start, pause, seek, resume, and complete a learning session.
+* Progress is persisted in PostgreSQL and restored after refreshing or signing in on another device.
+* Progress updates do not create uncontrolled database traffic.
+* Course progress is calculated from actual lesson completion records.
+* Students cannot change another student's enrollment or progress.
+* Unavailable videos and resources produce clear, safe error states.
+* Mobile and desktop learning experiences work.
+* Integration tests cover the enrollment-to-completion flow.
+Stop after completing Phase 3.
+________________
+
+
+PHASE 4 — QUIZZES, ASSIGNMENTS, CODING PRACTICE, CERTIFICATES, AND ENGAGEMENT
+Objective
+Add practical learning, assessment, and course-completion workflows that make the application useful for teaching—not merely watching videos.
+4.1 Quiz and question-bank system
+Implement a question bank with tenant isolation.
+Support, where appropriate:
+* Multiple-choice questions.
+* Multiple-select questions.
+* True/false questions.
+* Short-answer questions.
+* Code-answer questions as a controlled future-compatible question type.
+* Question explanations.
+* Points and grading rules.
+* Difficulty level and subject tags.
+* Draft and published questions.
+* Reusable questions across permitted assessments.
+* Randomized question selection when configured.
+* Question ordering and answer-option shuffling when appropriate.
+Authorized teachers should be able to:
+* Create quizzes.
+* Add questions.
+* Configure duration where required.
+* Configure permitted attempts.
+* Set passing scores.
+* Define availability windows.
+* Publish and archive assessments.
+* Review submissions and grading outcomes.
+4.2 Quiz-taking experience
+Build:
+* Clear instructions.
+* Question navigation.
+* Answer selection and editing before submission.
+* Timer behavior when configured.
+* Confirmation before final submission.
+* Submission-state handling.
+* Automatic grading for objectively scored questions.
+* Manual grading workflows for question types that require human judgment.
+* Results and explanations according to instructor release settings.
+* Proper handling of timeout, refresh, duplicate submission, and network failure.
+An assessment attempt must not receive unlimited retries because the user resubmitted the same request.
+Enforce attempt counts, timing rules, and deadlines on the backend.
+Do not trust score or answer-correctness values supplied by the frontend.
+4.3 Assignments
+Teachers should be able to create assignments with:
+* Title and instructions.
+* Associated course or lesson.
+* Due date.
+* Accepted submission formats.
+* Attachments or reference resources.
+* Optional grading rubric.
+* Maximum score.
+* Late-submission policy.
+* Draft and published states.
+Students should be able to:
+* View assignment details.
+* Upload permitted submissions.
+* Submit text responses.
+* Submit code files or project links when allowed.
+* Review submission status.
+* Resubmit when permitted.
+* See feedback and grades when released.
+Store submission metadata in PostgreSQL. Store uploaded files using a deliberately selected private object-storage solution, or another explicitly configured secure storage mechanism. Do not silently store arbitrary attachments in a public folder or treat Cloudflare Stream as a general-purpose document store.
+Implement access-controlled downloads, size and type validation, and appropriate malware-scanning integration where configured.
+4.4 Coding practice environment
+Build a practical coding interface with:
+* Code editor.
+* Language selector for explicitly supported languages.
+* Starter code.
+* Exercise descriptions.
+* Sample input and output.
+* Run and submit actions.
+* Output and error panels.
+* Saved code drafts where appropriate.
+* Teacher-provided exercises.
+* Submission history.
+* Test cases and grading results where available.
+Critical security rule: Never run arbitrary student code directly inside the Express process, the primary application server, or an unrestricted host shell.
+Before enabling executable code for general users, select and configure a suitable isolated execution environment or sandbox provider.
+The sandbox must define language support, CPU and memory limits, execution timeouts, process and network isolation, temporary-file handling, abuse limits, and cleanup.
+If no secure execution service is configured, build the editor and exercise-management workflow, but clearly disable execution and explain the missing dependency. Do not fake program output or silently run code unsafely.
+Use an adapter interface for execution providers so a real sandbox can be integrated without rewriting courses and submissions.
+4.5 Completion and certificates
+Implement a certificate system with:
+* Explicit completion requirements.
+* Course completion status.
+* Certificate generation.
+* Certificate ID or verification reference.
+* Student identity and course details.
+* Issue date.
+* Revocation or invalidation where needed.
+* A verification page that reveals only approved certificate information.
+Certificates must not be issued simply because a student visits the last lesson.
+Define the completion policy and validate it server-side.
+Use a configured PDF-generation method if downloadable PDFs are required. Do not claim blockchain-based verification unless a real blockchain integration is deliberately implemented and tested.
+4.6 Gamification
+Add configurable engagement features:
+* Learning milestones.
+* Completion badges.
+* Achievement history.
+* Optional learning streaks.
+* Optional points or experience.
+* Progress indicators.
+* Course completion celebrations.
+Do not make leaderboards or public student rankings mandatory. They should be configurable and disabled by default when privacy concerns are relevant.
+Never create fake rankings or award achievements based solely on frontend state.
+Phase 4 acceptance criteria
+* Teachers can create and publish assessments.
+* Students can take quizzes and submit assignments.
+* Objective quiz grading works correctly.
+* Teacher-reviewed work supports manual feedback and scoring.
+* Duplicate submissions and unauthorized attempts are handled safely.
+* Coding exercises cannot trigger arbitrary execution on the application server.
+* Certificate issuance checks actual completion requirements.
+* Certificates can be verified without exposing unnecessary student data.
+* Every feature respects tenant isolation and student permissions.
+* Automated tests cover assessment grading, attempts, deadlines, submissions, and completion.
+Stop after completing Phase 4.
+________________
+
+
+PHASE 5 — TEACHER AND ADMINISTRATION PORTALS, ANALYTICS, AI TUTOR, AND PERSONALIZATION
+Objective
+Provide the operational tools needed by schools and training businesses, plus AI-assisted learning with clear security, privacy, and failure behavior.
+5.1 Teacher dashboard
+Create a teacher dashboard with:
+* Courses assigned to the teacher.
+* Course publishing status.
+* Student enrollment counts.
+* Assignment review queue.
+* Upcoming deadlines.
+* Quiz and assignment performance summaries.
+* Student progress summaries.
+* Course completion statistics.
+* Video processing issues for permitted content.
+* Recent relevant activity.
+Every metric must come from actual application data and have a defined calculation.
+Do not display invented percentages, sample users, or randomly generated charts as real production analytics.
+If a new tenant has no data, display a meaningful empty state.
+5.2 Tenant administration dashboard
+Provide tools for authorized administrators to:
+* Manage student and teacher memberships.
+* Invite users.
+* Suspend or reactivate permitted accounts.
+* Review active courses.
+* Manage course categories.
+* Configure tenant settings.
+* Inspect enrollments.
+* Review permitted learning reports.
+* Configure privacy-sensitive features.
+* Manage organization branding.
+* Review audit events where authorized.
+* View subscription and usage information.
+Provide safe confirmation workflows for destructive operations.
+Require appropriate reauthentication or elevated authorization for sensitive operations when justified.
+5.3 Parent and guardian portal
+Where the tenant enables guardian accounts and the required relationship has been verified, allow guardians to see permitted information about linked students, such as:
+* Assigned or enrolled courses.
+* Completion status.
+* Approved progress reports.
+* Released assessment results.
+* Relevant learning milestones.
+* Announcements intended for guardians.
+Do not give guardians unrestricted access to a student's credentials, private messages, unrestricted files, or information about other students.
+Relationship verification, consent, notification preferences, and data visibility must be explicitly modeled. Avoid claims of legal compliance without a jurisdiction-specific review.
+5.4 Analytics and reporting
+Implement reports for authorized staff, including:
+* Enrollment by course.
+* Course completion.
+* Lesson completion.
+* Assessment scores.
+* Assignment submission and grading status.
+* Learning activity over time.
+* Student progress by course.
+* Content utilization.
+* Inactive enrollments, where this is useful and appropriately defined.
+Define each metric in documentation, including its calculation, time zone, exclusions, and relevant status conditions.
+Use indexed queries and pagination. For expensive reports, introduce appropriate aggregation or background processing only when necessary.
+Support CSV export for authorized users where useful, with safeguards against spreadsheet formula injection and unauthorized data disclosure.
+Do not claim to measure attention, comprehension, or learning effectiveness using video playback alone.
+5.5 AI tutor architecture
+Implement an AI provider adapter and a student-facing AI learning assistant.
+The AI integration must be provider-configurable. Do not invent credentials, fabricate successful API calls, or pretend a model responded when no provider is configured.
+The AI tutor may support:
+* Questions about the current lesson.
+* Explanations of programming concepts.
+* Guided problem-solving.
+* Step-by-step hints.
+* Clarification of course material.
+* Study questions based on approved content.
+* Explanations of code snippets, when the configured model supports the use case.
+* Suggestions for further practice.
+Where configured, provide course-aware context using tenant-authorized course material.
+Do not retrieve private content from another tenant or another student's records when assembling AI context.
+AI safeguards
+* Keep AI provider credentials on the backend.
+* Apply tenant and user authorization before retrieving context.
+* Apply request-size limits, rate limits, usage tracking, and cost controls.
+* Handle timeouts and upstream provider errors.
+* Do not expose internal prompts, secrets, or stack traces.
+* Clearly label AI-generated responses.
+* Avoid presenting generated answers as guaranteed fact.
+* Encourage learning and explanation instead of simply revealing every assessment answer.
+* Ensure published answer keys and restricted assessment content are not included in unauthorized AI context.
+* Avoid sending unnecessary personal or sensitive student data to external model providers.
+* Provide controlled retention settings for AI conversation history.
+* Apply appropriate age-sensitive behavior and institutional settings.
+If the AI provider is unavailable, clearly explain that the assistant is temporarily unavailable. Do not use fabricated responses as a fallback.
+5.6 AI usage and cost management
+Track AI operations as application usage records, subject to privacy and retention rules.
+Capture only required usage information, such as:
+* Tenant and user references.
+* Provider and model identifiers.
+* Feature used.
+* Request timestamp.
+* Request status.
+* Token or usage estimates when actually returned.
+* Error category.
+* Cost estimates only when based on verified provider pricing and usage.
+Define configurable per-tenant usage limits. Do not hard-code current AI prices into the application or represent estimates as actual provider charges.
+Provide administrator-facing usage summaries without exposing other tenants' records.
+5.7 Notifications
+Introduce an extensible notification system for events such as:
+* Invitations.
+* Assignment due dates.
+* Grading completion.
+* Course enrollment.
+* Course completion.
+* Important administrative announcements.
+Support in-app notifications and a provider interface for email.
+Avoid duplicate notifications through idempotency and event-specific rules. Make reminders and notification preferences configurable.
+Do not claim an email, SMS, or push notification was delivered unless the relevant provider confirms acceptance or delivery according to its actual API semantics.
+5.8 Content protection and moderation
+Provide administrative workflows for reporting inappropriate or inaccurate educational content, reviewing reported material, and disabling content where authorized.
+Support controlled course-publication permissions and audit events.
+Do not automatically claim AI moderation is perfect. Any automated moderation should have a documented scope, an error-handling strategy, and appropriate human review.
+Phase 5 acceptance criteria
+* Teachers can see and act on their own permitted courses and assignments.
+* Administrators can manage only their own tenant.
+* Guardian information is limited to explicitly linked students and permitted fields.
+* Reports use documented, real database calculations.
+* AI integration calls a configured provider or fails transparently.
+* AI context cannot cross tenant boundaries.
+* AI usage limits and errors are handled.
+* Notifications are deduplicated and their delivery status is represented honestly.
+* Access-controlled exports and sensitive administrative actions are tested.
+* Large reports and dashboards do not require unrestricted, unindexed table scans.
+Stop after completing Phase 5.
+________________
+
+
+PHASE 6 — SAAS BILLING, SUBSCRIPTION ENTITLEMENTS, PLATFORM OPERATIONS, SECURITY, AND PRODUCTION RELEASE
+Objective
+Prepare the product for commercial deployment, recurring subscriptions, controlled feature access, operational monitoring, backup and recovery, and a verifiable production release.
+6.1 Subscription and pricing model
+Implement the application-side foundation for a configurable SaaS subscription model.
+The default commercial customer is a tenant/workspace. A tenant owner subscribes on behalf of the organization, subject to the selected billing provider and product policy.
+Create models for:
+* Plans.
+* Plan features and entitlements.
+* Subscription records.
+* Subscription status.
+* Billing customer references.
+* Provider subscription references.
+* Billing period dates.
+* Trial dates if offered.
+* Cancellation and renewal state.
+* Usage and quota records.
+* Provider event/invoice references where applicable.
+* Subscription audit events.
+Do not hard-code plan prices, currency, discounts, tax treatment, or the provider's pricing rules into frontend components.
+Use configurable plans and feature entitlements, such as:
+* Maximum students.
+* Maximum teachers.
+* Maximum active courses.
+* Maximum allowed AI usage.
+* Upload or media policies.
+* Access to advanced analytics.
+* Access to coding labs.
+* Branding and customization features.
+* Administrative capabilities.
+Where appropriate, separate billing entitlements from technical rate limits and content-access rules.
+6.2 Payment provider integration
+No payment provider has been specified.
+Therefore:
+1. Define a BillingProvider interface.
+2. Implement the internal subscription and entitlement state machine.
+3. Provide a clearly labeled development/test adapter.
+4. Document the missing provider decision and credentials.
+5. Do not select an irreversible provider-specific architecture unnecessarily.
+6. Do not claim that real checkout, payment collection, refunds, invoices, or renewals are implemented until a real provider adapter is configured and verified.
+Once a provider is configured, implement its documented checkout, subscription creation, cancellation, renewal, invoice, refund, and webhook operations as applicable.
+Never trust a frontend success redirect as proof of successful payment.
+Verify billing webhook signatures using the provider's current documented algorithm, process events idempotently, and reconcile subscription state with authoritative provider data.
+Keep payment secrets on the backend. Never store raw card details.
+6.3 Subscription enforcement
+Implement server-side entitlement checks for:
+* Course access.
+* Student and teacher capacity.
+* Course creation.
+* Advanced analytics.
+* AI usage.
+* Coding labs.
+* Media uploads.
+* Other metered capabilities.
+Define configurable behavior for trial expiration, overdue payment, cancellation, subscription expiry, and plan changes.
+Do not silently delete customer educational data when a subscription expires. Apply a documented grace-period, read-only, export, retention, and deletion policy approved for the product.
+Subscription enforcement must be consistent across frontend screens and backend endpoints. The backend remains authoritative.
+6.4 Platform operator console
+Build a separate platform administration interface for the SaaS operator.
+Authorized platform administrators should be able to:
+* Inspect registered tenants.
+* Review subscription and tenant status.
+* Inspect safe operational metrics.
+* View system-level integration health.
+* Manage configurable plans.
+* Review abuse and security events.
+* Disable a tenant when authorized.
+* View audit trails for high-impact actions.
+* Inspect non-sensitive job and integration errors.
+Avoid unrestricted access to student records by default. Implement audited, limited support access if operational support genuinely requires it.
+Require explicit permissions for high-risk actions.
+6.5 Security hardening
+Run a security review informed by the current OWASP application and API security guidance.
+At minimum, review:
+* Broken authentication.
+* Broken object-level authorization.
+* Broken function-level authorization.
+* Broken tenant isolation.
+* Privilege escalation.
+* SQL injection.
+* Cross-site scripting.
+* Cross-site request forgery.
+* Server-side request forgery in any feature that fetches external URLs.
+* Unsafe file uploads.
+* Insecure direct object references.
+* Sensitive information leakage.
+* Abuse of resource-intensive endpoints.
+* Rate-limit bypasses.
+* Session fixation and insecure cookie handling.
+* Secret exposure in source code or build output.
+* Dependency vulnerabilities.
+* Webhook forgery and replay.
+* Unsafe payment and subscription state changes.
+* Unrestricted access to Cloudflare Stream videos.
+* Unauthorized certificate issuance.
+* CSV export injection.
+* Logging of passwords, tokens, or unnecessary student data.
+Use security controls appropriate to the actual implementation, not merely a checklist claiming compliance.
+Never expose raw error stacks to public users in production.
+Maintain audit logging for security-critical actions. Define a policy for retention, access, redaction, and deletion.
+Do not claim formal certification or regulatory compliance without the required independent assessment.
+6.6 Input validation and API standards
+For all API endpoints:
+* Validate request bodies, path parameters, and query parameters.
+* Reject malformed data with stable error codes.
+* Enforce pagination limits.
+* Enforce authenticated ownership and authorization.
+* Use transactions for multi-record operations where consistency requires them.
+* Handle duplicate requests safely.
+* Use database constraints in addition to application validation.
+* Return only fields required by the user interface.
+* Avoid leaking internal implementation details.
+* Document request and response schemas.
+* Add integration tests for unauthorized and invalid requests.
+Use an appropriate, versioned API documentation format such as OpenAPI. Generate or maintain the specification based on the implemented endpoints, not invented endpoints.
+6.7 Performance and scalability
+Design for a growing SaaS without prematurely introducing microservices.
+Implement:
+* Database indexes based on real query patterns.
+* Query pagination.
+* Efficient eager loading and avoidance of N+1 queries.
+* Bounded API payloads.
+* Appropriate caching for non-sensitive, stable data.
+* Cache invalidation for published content changes.
+* Controlled video-progress writes.
+* Rate limiting.
+* Database connection-pool configuration.
+* Background jobs for appropriate asynchronous operations.
+* Cleanup and reconciliation jobs with retry limits.
+* Timeouts for external integrations.
+Do not cache signed playback tokens beyond a deliberately justified, short lifetime.
+Do not cache Cloudflare HLS/DASH manifests in the application.
+Add load tests for critical endpoints where meaningful. Identify tested limits rather than inventing capacity guarantees.
+6.8 Observability and incident handling
+Implement:
+* Structured server logs.
+* Request correlation IDs.
+* Application error reporting integration when configured.
+* Health and readiness checks.
+* Database connectivity checks.
+* Cloudflare integration health checks that do not expose secrets.
+* Background-job failure logging.
+* Useful operational metrics.
+* Graceful shutdown.
+* Retry and backoff behavior for recoverable provider failures.
+Differentiate provider outage, network failure, authorization failure, validation failure, and internal application failure.
+Never create an infinite retry loop.
+6.9 Backup, recovery, and lifecycle management
+Document and configure a database backup strategy appropriate to the deployment environment.
+Include:
+* Backup frequency.
+* Retention policy.
+* Access controls.
+* Encryption where supported.
+* Recovery procedure.
+* Periodic restore testing.
+* Migration rollback or forward-recovery strategy.
+* Data export and account deletion workflows.
+* Retention behavior for deleted users, tenants, and educational records.
+Do not claim backups exist until the deployment environment actually runs them.
+Do not delete customer data merely because a tenant changes plans.
+6.10 Deployment
+Prepare the app for deployment using a chosen compatible hosting environment, but do not silently provision paid services.
+Provide:
+* Production build configuration.
+* Environment-variable documentation.
+* Deployment instructions.
+* Database migration instructions.
+* HTTPS and secure-cookie requirements.
+* Frontend/backend origin configuration.
+* CORS policy.
+* Reverse-proxy or platform routing considerations.
+* Cloudflare Stream webhook setup.
+* Billing-provider webhook setup if configured.
+* Secrets-management guidance.
+* Monitoring configuration.
+* Rollback procedure.
+* A post-deployment smoke-test checklist.
+Production environment variables must not be committed to Git.
+Use a sanitized .env.example containing names and explanatory placeholders only.
+6.11 Final documentation
+Deliver and maintain:
+* README.md
+* docs/architecture.md
+* docs/data-model.md
+* docs/api-contracts.md
+* docs/security.md
+* docs/deployment.md
+* docs/video-integration.md
+* docs/billing-integration.md
+* docs/testing.md
+* docs/known-limitations.md
+Document implemented features, required external accounts, configuration, operational requirements, limitations, and remaining work.
+Phase 6 acceptance criteria
+* Tenant subscription records and entitlements behave consistently.
+* Expired or canceled subscriptions are handled according to the documented policy.
+* No payment is considered successful without verified provider confirmation.
+* Any unconfigured billing integration is explicitly identified as unconfigured.
+* Platform administration is isolated from tenant administration.
+* Security tests cover authentication, authorization, cross-tenant access, media playback, webhook verification, and subscription enforcement.
+* No known critical security vulnerability is left undocumented.
+* Automated tests pass.
+* Production build succeeds.
+* Database migrations can be applied to a clean database.
+* Backup and recovery instructions are documented and verified where the environment permits.
+* Deployment and smoke-test instructions are complete.
+* Known limitations and missing provider credentials are reported honestly.
+________________
+
+
+7. Database design and relationship requirements
+Across all phases, maintain a normalized relational database model with explicit ownership and referential integrity.
+The final schema should cover, where applicable:
+Identity and tenancy
+* users
+* sessions
+* tenants
+* tenant_memberships
+* tenant_invitations
+* roles
+* permissions
+* tenant_settings
+* audit_events
+Educational content
+* programs
+* courses
+* course_categories
+* course_instructors
+* course_sections
+* lessons
+* lesson_resources
+* video_assets
+* captions
+* enrollments
+Learning activity
+* lesson_progress
+* video_progress
+* course_completions
+* learning_events
+* achievements
+* certificates
+Assessments
+* question_banks
+* questions
+* question_options
+* quizzes
+* quiz_questions
+* quiz_attempts
+* quiz_answers
+* assignments
+* assignment_submissions
+* grades
+* feedback
+Coding practice
+* coding_exercises
+* coding_submissions
+* coding_test_cases
+* execution_jobs, if an actual sandbox provider is configured
+SaaS administration
+* plans
+* plan_entitlements
+* subscriptions
+* usage_records
+* billing_events
+* notifications
+* notification_preferences
+* integration_settings
+This list is a logical planning guide, not a mandate to create unnecessary tables. Combine or separate models where justified by the actual relationship structure.
+For each table, document:
+* Purpose.
+* Primary key.
+* Tenant ownership.
+* Foreign keys.
+* Unique constraints.
+* Important indexes.
+* Data retention requirements.
+* Sensitive fields.
+* Deletion and archival behavior.
+Avoid storing large blobs unnecessarily in relational rows. Keep provider-specific video data separate from application-owned educational relationships.
+Do not use hard-coded fake IDs, arbitrary database relationships, or unvalidated foreign keys.
+________________
+
+
+8. Required engineering standards
+Apply these standards throughout all six phases.
+Code quality
+* Use clear, descriptive names.
+* Use TypeScript types and validation.
+* Keep React components focused and reusable.
+* Separate routes, business services, persistence, and external integrations.
+* Keep database access out of unrelated UI components.
+* Avoid giant single-file components or controllers.
+* Avoid duplicating business rules in multiple places.
+* Avoid creating unnecessary abstractions for features that do not exist yet.
+* Remove dead code and unused dependencies.
+* Do not suppress TypeScript errors just to make the build pass.
+* Do not use any as a default solution to typing problems.
+API and database integrity
+* Enforce critical business rules in the backend.
+* Use database transactions when multiple updates must succeed or fail together.
+* Use parameterized database operations through the ORM.
+* Apply migrations for schema changes.
+* Validate pagination and sorting.
+* Prevent duplicate resource creation from retryable requests.
+* Ensure the correct tenant context is used in every private query.
+* Never accept prices, roles, ownership, completion status, or billing status as trusted values from the browser.
+Error handling
+All error states must have predictable behavior.
+Distinguish:
+* Invalid input.
+* Authentication failure.
+* Authorization failure.
+* Missing resource.
+* Conflict.
+* Rate limiting.
+* External provider failure.
+* Temporary service unavailability.
+* Unexpected internal errors.
+Return actionable messages to the user without disclosing secrets or internal stack traces.
+UI quality
+* Use real API data.
+* Show loading, error, empty, and success states.
+* Make all visible buttons and forms functional.
+* Do not use fake charts or fake learner data in production.
+* Do not leave critical actions with placeholder click handlers.
+* Support keyboard navigation and accessible labels.
+* Ensure reasonable layouts at narrow screen widths.
+* Confirm destructive actions.
+* Maintain consistent navigation and visual hierarchy.
+Testing
+For each phase, include the relevant combination of:
+* Unit tests.
+* Database integration tests.
+* API integration tests.
+* Authorization tests.
+* Tenant-isolation tests.
+* UI component tests.
+* Browser end-to-end tests.
+* External-provider contract tests using mocks or an approved test account.
+* Regression tests for fixed bugs.
+Mock services only where appropriate. Label mocks clearly. Never present a successful mock response as proof that a real external service works.
+Security rules that must never be violated
+1. No exposed private API keys or signing secrets.
+2. No private video playback without backend authorization.
+3. No cross-tenant access based on untrusted tenant IDs.
+4. No authorization enforced only in the frontend.
+5. No arbitrary student code executed on the application server.
+6. No trusting frontend payment-success messages.
+7. No fabricated external API responses.
+8. No destructive database reset or migration without considering existing data.
+9. No logging of passwords, full session tokens, signing keys, or unnecessary student data.
+10. No unsupported claims of legal, security, or compliance certification.
+________________
+
+
+9. Anti-hallucination and external integration rules
+These rules take priority whenever documentation, credentials, or product requirements are incomplete.
+Rule 1: Verify external APIs
+Before integrating Cloudflare Stream, email, AI, billing, storage, or sandbox services, consult the current official documentation.
+Do not guess endpoint paths, HTTP methods, authentication headers, request parameters, webhook signatures, or response formats.
+Do not invent SDK methods.
+Rule 2: Separate known facts from assumptions
+Maintain docs/known-limitations.md and a decision log.
+For every important assumption:
+* State the assumption.
+* Explain why it was selected.
+* Document what would change if the assumption is wrong.
+* Avoid treating the assumption as a verified business requirement.
+Rule 3: Do not fabricate credentials or infrastructure
+Never claim that a third-party integration is connected when its credentials are absent or its connectivity has not been tested.
+Do not invent database connection strings, Cloudflare account IDs, token values, webhook secrets, model names, billing-provider identifiers, or hosting resources.
+Rule 4: Do not simulate production functionality
+A mock, stub, placeholder, or local test adapter must be clearly identified as such.
+If a required external service is unconfigured:
+* Complete the safe internal interfaces and data model where possible.
+* Provide setup instructions.
+* Give the user a clear UI error or configuration message.
+* Do not silently substitute fake successful behavior.
+Rule 5: Do not claim tests passed without running them
+For every phase report:
+* Commands actually run.
+* Test results actually observed.
+* Build results actually observed.
+* Failures remaining.
+* Integrations verified against real services, if any.
+* Integrations tested only with mocks.
+* Configuration that is still required.
+If an environment does not support a test, state that limitation.
+Rule 6: Use minimal assumptions and preserve user control
+Do not add unexpected paid services, destructive scripts, external data sharing, or expensive infrastructure without documenting the decision.
+When a nonessential provider or product decision is unspecified, use a well-defined adapter and record the unresolved choice rather than fabricating a final integration.
+Rule 7: Keep functionality traceable
+Maintain a feature checklist with statuses such as:
+* NOT_STARTED
+* IN_PROGRESS
+* IMPLEMENTED
+* TESTED
+* BLOCKED
+Do not mark a feature as tested when only its UI has been created.
+________________
+
+
+10. Strict six-phase execution protocol
+Follow this protocol during development.
+Before every phase
+1. Inspect the current repository and the latest implementation state.
+2. Read the previous phase's report.
+3. Review the feature checklist and known limitations.
+4. Identify the exact scope of the current phase.
+5. Write a brief implementation plan.
+6. Identify required migrations, dependencies, integrations, and tests.
+7. Preserve all valid work from earlier phases.
+During every phase
+1. Implement actual functionality.
+2. Follow the mandatory technology stack.
+3. Update database migrations and types as needed.
+4. Update API documentation.
+5. Test success and failure paths.
+6. Test authorization and cross-tenant isolation wherever relevant.
+7. Check that new code does not break existing functionality.
+8. Avoid unrelated refactoring.
+9. Do not silently skip a difficult requirement.
+10. Record blockers honestly.
+At the end of every phase
+Provide a phase completion report containing:
+* Features implemented.
+* Important files created or changed.
+* Database tables or migrations added.
+* APIs added or modified.
+* Security controls implemented.
+* Tests actually executed and their results.
+* Build and type-check results.
+* External integrations verified.
+* Mocked or unconfigured integrations.
+* Known bugs and limitations.
+* Required environment variables.
+* Exact commands needed to run the application.
+* Acceptance criteria that remain incomplete.
+Do not start the next phase automatically.
+Wait until the user explicitly requests continuation, such as:
+Proceed to Phase 2
+If a phase is blocked by missing credentials, continue the work that can be safely implemented, identify the blocker, and explain how the remaining acceptance criteria can be verified once the dependency is configured.
+________________
+
+
+11. Final definition of done
+The product is considered ready for commercial evaluation only when the following statements have been verified:
+* A customer can create and manage an isolated organization.
+* Organization owners can manage authorized staff and learners.
+* Educators can author, publish, and maintain courses.
+* Video uploads use Cloudflare Stream's authorized upload workflow.
+* PostgreSQL stores video metadata and learning progress.
+* Private video delivery uses appropriately authorized, time-limited access.
+* Students can enroll in authorized courses and learn across sessions.
+* Assessments, assignments, and course completion follow documented business rules.
+* Coding exercises do not permit unsafe execution on the application server.
+* Teachers and administrators can review permitted student results.
+* AI tutor functionality uses a real configured provider or reports that configuration is missing.
+* Subscription entitlements are enforced by the backend.
+* Payment status is based on verified billing-provider information.
+* Cross-tenant authorization tests pass.
+* Critical security and data-integrity tests pass.
+* Error handling, operational monitoring, backups, and deployment procedures are documented and verified where the environment permits.
+* The repository builds successfully with no unresolved critical failures.
+* The documentation matches the implementation.
+* All known limitations and unverified integrations are disclosed.
+Now begin Phase 1 only. Inspect the repository, report your initial findings, implement Phase 1, run its acceptance tests, and provide the phase report. Do not implement Phase 2 or any later phase until explicitly instructed.

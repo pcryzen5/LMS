@@ -1,0 +1,1310 @@
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DATABASE_URL_UNPOOLED")
+}
+
+generator client {
+  provider      = "prisma-client-js"
+  binaryTargets = ["native", "debian-openssl-3.0.x", "rhel-openssl-3.0.x"]
+}
+
+enum TenantRole {
+  TENANT_OWNER
+  TENANT_ADMIN
+  TEACHER
+  STUDENT
+  PARENT_GUARDIAN
+}
+
+enum SubscriptionStatus {
+  TRIALING
+  ACTIVE
+  PAST_DUE
+  CANCELED
+  EXPIRED
+}
+
+enum CourseStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum LessonType {
+  VIDEO
+  TEXT
+  DOCUMENT
+  QUIZ_REF
+  ASSIGNMENT_REF
+  CODE_LAB_REF
+}
+
+enum VideoStatus {
+  PENDING_UPLOAD
+  UPLOADING
+  PROCESSING
+  READY
+  ERROR
+  DELETING
+  DELETED
+}
+
+model User {
+  id               String    @id @default(uuid())
+  email            String    @unique
+  passwordHash     String
+  firstName        String
+  lastName         String
+  avatarUrl        String?
+  isEmailVerified  Boolean   @default(false)
+  isActive         Boolean   @default(true)
+  isPlatformAdmin  Boolean   @default(false)
+  mustChangePassword Boolean @default(false)
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  sessions         Session[]
+  memberships      TenantMembership[]
+  sentInvitations  TenantInvitation[]       @relation("InvitedBy")
+  verificationTokens EmailVerificationToken[]
+  resetTokens      PasswordResetToken[]
+  auditEvents      AuditEvent[]
+  authoredCourses  Course[]                 @relation("CourseAuthor")
+  uploadedVideos   VideoAsset[]             @relation("VideoUploader")
+  enrollments      Enrollment[]
+  lessonProgresses LessonProgress[]
+  authoredQuizzes  Quiz[]                   @relation("QuizAuthor")
+  quizAttempts     QuizAttempt[]
+  authoredAssignments Assignment[]          @relation("AssignmentAuthor")
+  assignmentSubmissions AssignmentSubmission[] @relation("AssignmentStudent")
+  gradedSubmissions AssignmentSubmission[]  @relation("AssignmentGrader")
+  authoredCodingExercises CodingExercise[]  @relation("CodingExerciseAuthor")
+  codingSubmissions CodingSubmission[]
+  certificates     Certificate[]
+  guardianLinksAsGuardian GuardianLink[]    @relation("GuardianUser")
+  guardianLinksAsStudent  GuardianLink[]    @relation("StudentUser")
+  verifiedGuardianLinks   GuardianLink[]    @relation("VerifiedByUser")
+  notifications           Notification[]
+  notificationPreferences NotificationPreference[]
+  aiConversations         AiConversation[]
+  aiUsageRecords          AiUsageRecord[]
+  createdSchoolClasses    SchoolClass[]         @relation("ClassCreator")
+  classSubjectTeachings   ClassSubjectTeacher[] @relation("ClassSubjectTeacherUser")
+  assignedClassTeachers   ClassSubjectTeacher[] @relation("ClassSubjectAssignedBy")
+  courseTeachers          CourseTeacher[]       @relation("CourseTeacherUser")
+  assignedCourseTeachers  CourseTeacher[]       @relation("CourseTeacherAssignedBy")
+  classEnrollments        ClassEnrollment[]     @relation("ClassEnrollmentStudent")
+  enrolledClassStudents   ClassEnrollment[]     @relation("ClassEnrollmentEnrolledBy")
+  gamificationRecords     LearnerGamification[]
+  textbookReadingProgresses TextbookReadingProgress[]
+
+  @@map("users")
+}
+
+model Session {
+  id             String    @id @default(uuid())
+  tokenHash      String    @unique
+  userId         String
+  activeTenantId String?
+  ipAddress      String?
+  userAgent      String?
+  expiresAt      DateTime
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  user           User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  activeTenant   Tenant?   @relation(fields: [activeTenantId], references: [id], onDelete: SetNull)
+
+  @@index([userId])
+  @@index([activeTenantId])
+  @@index([expiresAt])
+  @@map("sessions")
+}
+
+model EmailVerificationToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("email_verification_tokens")
+}
+
+model PasswordResetToken {
+  id        String    @id @default(uuid())
+  tokenHash String    @unique
+  userId    String
+  expiresAt DateTime
+  usedAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@map("password_reset_tokens")
+}
+
+model Tenant {
+  id          String    @id @default(uuid())
+  slug        String    @unique
+  name        String
+  logoUrl     String?
+  timezone    String    @default("UTC")
+  locale      String    @default("en")
+  isActive    Boolean   @default(true)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  memberships  TenantMembership[]
+  invitations  TenantInvitation[]
+  settings     TenantSettings?
+  subscription TenantSubscription?
+  sessions     Session[]
+  auditEvents  AuditEvent[]
+  programs         Program[]
+  courses          Course[]
+  enrollments      Enrollment[]
+  videoAssets      VideoAsset[]
+  gradeLevels      GradeLevel[]
+  subjects         Subject[]
+  schoolClasses    SchoolClass[]
+  classSubjectTeachers ClassSubjectTeacher[]
+  courseTeachers   CourseTeacher[]
+  classEnrollments ClassEnrollment[]
+
+  lessonProgresses LessonProgress[]
+  quizzes          Quiz[]
+  questions        Question[]
+  quizAttempts     QuizAttempt[]
+  quizAnswers      QuizAnswer[]
+  assignments      Assignment[]
+  assignmentSubmissions AssignmentSubmission[]
+  codingExercises  CodingExercise[]
+  codingSubmissions CodingSubmission[]
+  certificates     Certificate[]
+  outboxJobs       OutboxJob[]
+  guardianLinks    GuardianLink[]
+  notifications    Notification[]
+  notificationPreferences NotificationPreference[]
+  aiConversations  AiConversation[]
+  aiMessages       AiMessage[]
+  aiUsageRecords   AiUsageRecord[]
+  usageRecords     UsageRecord[]
+  gamificationRecords LearnerGamification[]
+  textbookReadingProgresses TextbookReadingProgress[]
+
+  @@map("tenants")
+}
+
+model TenantMembership {
+  id          String     @id @default(uuid())
+  tenantId    String
+  userId      String
+  role        TenantRole @default(STUDENT)
+  gradeId     String?
+  classNumber Int?
+  division    String?
+  isActive    Boolean    @default(true)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  tenant    Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user      User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  grade     GradeLevel? @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, userId])
+  @@index([tenantId])
+  @@index([userId])
+  @@index([role])
+  @@index([gradeId])
+  @@index([tenantId, classNumber, division])
+  @@map("tenant_memberships")
+}
+
+model TenantInvitation {
+  id          String     @id @default(uuid())
+  tenantId    String
+  email       String
+  role        TenantRole @default(STUDENT)
+  tokenHash   String     @unique
+  invitedById String
+  expiresAt   DateTime
+  acceptedAt  DateTime?
+  createdAt   DateTime   @default(now())
+
+  tenant      Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invitedBy   User       @relation("InvitedBy", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([tenantId])
+  @@index([email])
+  @@map("tenant_invitations")
+}
+
+model TenantSettings {
+  id                          String   @id @default(uuid())
+  tenantId                    String   @unique
+  primaryColor                String?  @default("#2563eb")
+  allowSelfEnrollment         Boolean  @default(true)
+  allowTeacherRosterManagement Boolean @default(true)
+  enableAiTutor               Boolean  @default(false)
+  enableGuardianPortal        Boolean  @default(false)
+  createdAt                   DateTime @default(now())
+  updatedAt                   DateTime @updatedAt
+
+  tenant               Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("tenant_settings")
+}
+
+model Plan {
+  id           String   @id @default(uuid())
+  slug         String   @unique
+  name         String
+  description  String?
+  maxStudents  Int      @default(50)
+  maxTeachers  Int      @default(5)
+  maxCourses   Int      @default(10)
+  isActive     Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  subscriptions TenantSubscription[]
+  entitlements  PlanEntitlement[]
+
+  @@map("plans")
+}
+
+model TenantSubscription {
+  id                 String             @id @default(uuid())
+  tenantId           String             @unique
+  planId             String
+  status             SubscriptionStatus @default(TRIALING)
+  currentPeriodStart DateTime           @default(now())
+  currentPeriodEnd   DateTime
+  gracePeriodEnd     DateTime?
+  canceledAt         DateTime?
+  cancelAtPeriodEnd  Boolean            @default(false)
+  provider           String?
+  providerCustomerId String?
+  providerSubscriptionId String?
+  lastBillingEventAt DateTime?
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+
+  tenant             Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  plan               Plan               @relation(fields: [planId], references: [id])
+
+  @@index([tenantId])
+  @@index([status])
+  @@map("tenant_subscriptions")
+}
+
+model AuditEvent {
+  id         String   @id @default(uuid())
+  tenantId   String?
+  userId     String?
+  action     String
+  entityType String
+  entityId   String?
+  metadata   Json?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  tenant     Tenant?  @relation(fields: [tenantId], references: [id], onDelete: SetNull)
+  user       User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId])
+  @@index([userId])
+  @@index([action])
+  @@index([createdAt])
+  @@map("audit_events")
+}
+
+// -------------------------------------------------------------
+// PHASE 2: CURRICULUM, COURSES, LESSONS & CLOUDFLARE STREAM
+// -------------------------------------------------------------
+
+model GradeLevel {
+  id          String   @id @default(uuid())
+  tenantId    String
+  name        String
+  code        String?
+  description String?
+  orderIndex  Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  memberships TenantMembership[]
+  courses     Course[]
+  quizzes     Quiz[]
+  assignments Assignment[]
+  codingExercises CodingExercise[]
+  subjects    Subject[]
+  schoolClasses SchoolClass[]
+
+  @@unique([tenantId, name])
+  @@index([tenantId])
+  @@map("grade_levels")
+}
+
+model Subject {
+  id          String   @id @default(uuid())
+  tenantId    String
+  gradeId     String?
+  name        String
+  code        String
+  description String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant        Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  grade         GradeLevel?           @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  classTeachers ClassSubjectTeacher[]
+  courses       Course[]
+
+  @@unique([tenantId, code])
+  @@index([tenantId, gradeId])
+  @@map("subjects")
+}
+
+model SchoolClass {
+  id           String   @id @default(uuid())
+  tenantId     String
+  gradeId      String
+  name         String
+  section      String?
+  classCode    String
+  academicYear String?
+  description  String?
+  isActive     Boolean  @default(true)
+  createdById  String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  tenant          Tenant                @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  grade           GradeLevel            @relation(fields: [gradeId], references: [id], onDelete: Cascade)
+  createdBy       User                  @relation("ClassCreator", fields: [createdById], references: [id])
+  subjectTeachers ClassSubjectTeacher[]
+  enrollments     ClassEnrollment[]
+  courses         Course[]
+
+  @@unique([tenantId, classCode])
+  @@unique([tenantId, gradeId, name])
+  @@index([tenantId, gradeId])
+  @@map("school_classes")
+}
+
+model ClassSubjectTeacher {
+  id            String   @id @default(uuid())
+  tenantId      String
+  classId       String
+  subjectId     String
+  teacherUserId String
+  assignedById  String?
+  createdAt     DateTime @default(now())
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  teacher     User        @relation("ClassSubjectTeacherUser", fields: [teacherUserId], references: [id], onDelete: Cascade)
+  assignedBy  User?       @relation("ClassSubjectAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, classId, subjectId, teacherUserId])
+  @@index([tenantId, teacherUserId])
+  @@index([tenantId, classId, subjectId])
+  @@map("class_subject_teachers")
+}
+
+model ClassEnrollment {
+  id                String           @id @default(uuid())
+  tenantId          String
+  classId           String
+  studentUserId     String
+  enrolledById      String?
+  enrollmentMethod  String           @default("MANUAL")
+  inviteEmailSentAt DateTime?
+  status            EnrollmentStatus @default(ACTIVE)
+  enrolledAt        DateTime         @default(now())
+  updatedAt         DateTime         @updatedAt
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  student     User        @relation("ClassEnrollmentStudent", fields: [studentUserId], references: [id], onDelete: Cascade)
+  enrolledBy  User?       @relation("ClassEnrollmentEnrolledBy", fields: [enrolledById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, classId, studentUserId])
+  @@index([tenantId, studentUserId])
+  @@index([tenantId, classId])
+  @@map("class_enrollments")
+}
+
+model Program {
+  id          String   @id @default(uuid())
+  tenantId    String
+  slug        String
+  title       String
+  description String?
+  orderIndex  Int      @default(0)
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  tenant      Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  courses     Course[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@map("programs")
+}
+
+model Course {
+  id             String       @id @default(uuid())
+  tenantId       String
+  programId      String?
+  authorId       String
+  gradeId        String?
+  classId        String?
+  subjectId      String?
+  slug           String
+  title          String
+  summary        String?
+  description    String?
+  coverImageUrl  String?
+  category       String?      @default("Programming")
+  skillLevel     String?      @default("Beginner")
+  targetGrade    String?      @default("Grades 6-8")
+  status         CourseStatus @default(DRAFT)
+  orderIndex     Int          @default(0)
+  estimatedHours Int?         @default(10)
+  prerequisites  String?
+  publishedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  tenant         Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  program        Program?        @relation(fields: [programId], references: [id], onDelete: SetNull)
+  grade          GradeLevel?     @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  schoolClass    SchoolClass?    @relation(fields: [classId], references: [id], onDelete: SetNull)
+  subject        Subject?        @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  author         User            @relation("CourseAuthor", fields: [authorId], references: [id])
+  sections       CourseSection[]
+
+  videoAssets    VideoAsset[]
+  courseTeachers CourseTeacher[]
+  enrollments    Enrollment[]
+  quizzes        Quiz[]
+  assignments    Assignment[]
+  codingExercises CodingExercise[]
+  certificates   Certificate[]
+  aiConversations AiConversation[]
+  textbookReadingProgresses TextbookReadingProgress[]
+
+  @@unique([tenantId, slug])
+  @@index([tenantId])
+  @@index([programId])
+  @@index([authorId])
+  @@index([gradeId])
+  @@index([classId])
+  @@index([subjectId])
+  @@index([status])
+  @@map("courses")
+}
+
+model CourseTeacher {
+  id            String   @id @default(uuid())
+  tenantId      String
+  courseId      String
+  teacherUserId String
+  assignedById  String?
+  createdAt     DateTime @default(now())
+
+  tenant     Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  course     Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  teacher    User   @relation("CourseTeacherUser", fields: [teacherUserId], references: [id], onDelete: Cascade)
+  assignedBy User?  @relation("CourseTeacherAssignedBy", fields: [assignedById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, courseId, teacherUserId])
+  @@index([tenantId, teacherUserId])
+  @@index([tenantId, courseId])
+  @@map("course_teachers")
+}
+
+model CourseSection {
+  id          String   @id @default(uuid())
+  courseId    String
+  title       String
+  description String?
+  orderIndex  Int      @default(0)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  course      Course   @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lessons     Lesson[]
+
+  @@index([courseId])
+  @@index([orderIndex])
+  @@map("course_sections")
+}
+
+model Lesson {
+  id             String         @id @default(uuid())
+  sectionId      String
+  title          String
+  slug           String
+  description    String?
+  type           LessonType     @default(VIDEO)
+  orderIndex     Int            @default(0)
+  durationSec    Int?           @default(300)
+  isPreview      Boolean        @default(false)
+  textContent    String?
+  videoAssetId   String?
+  createdAt      DateTime       @default(now())
+  updatedAt      DateTime       @updatedAt
+
+  section        CourseSection  @relation(fields: [sectionId], references: [id], onDelete: Cascade)
+  videoAsset     VideoAsset?    @relation(fields: [videoAssetId], references: [id], onDelete: SetNull)
+  resources      LessonResource[]
+  lessonProgresses LessonProgress[]
+  quizzes        Quiz[]
+  assignments    Assignment[]
+  codingExercises CodingExercise[]
+  aiConversations AiConversation[]
+
+  @@unique([sectionId, slug])
+  @@index([sectionId])
+  @@index([videoAssetId])
+  @@index([orderIndex])
+  @@map("lessons")
+}
+
+model LessonResource {
+  id          String   @id @default(uuid())
+  lessonId    String
+  title       String
+  fileUrl     String
+  fileType    String?  @default("pdf")
+  fileSizeBytes Int?
+  createdAt   DateTime @default(now())
+
+  lesson      Lesson   @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@index([lessonId])
+  @@map("lesson_resources")
+}
+
+model VideoAsset {
+  id              String      @id @default(uuid())
+  tenantId        String
+  courseId        String?
+  uploadedById    String
+  cloudflareUid   String      @unique
+  title           String
+  description     String?
+  originalFilename String?
+  mimeType        String?     @default("video/mp4")
+  fileSizeBytes   Int?
+  durationSec     Float?
+  thumbnailUrl    String?
+  playbackUrl     String?
+  status          VideoStatus @default(PENDING_UPLOAD)
+  isReadyToStream Boolean     @default(false)
+  uploadUrl       String?
+  errorMessage    String?
+  createdAt       DateTime    @default(now())
+  updatedAt       DateTime    @updatedAt
+
+  tenant          Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  course          Course?     @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  uploadedBy      User        @relation("VideoUploader", fields: [uploadedById], references: [id])
+  lessons         Lesson[]
+
+  @@index([tenantId])
+  @@index([courseId])
+  @@index([uploadedById])
+  @@index([status])
+  @@map("video_assets")
+}
+
+// ---------- Phase 3 additions ----------
+
+enum EnrollmentStatus {
+  PENDING
+  ACTIVE
+  COMPLETED
+  CANCELLED
+}
+
+model Enrollment {
+  id          String   @id @default(uuid())
+  tenantId    String
+  userId      String
+  courseId    String
+  status      EnrollmentStatus @default(PENDING)
+  enrolledAt  DateTime @default(now())
+  completedAt DateTime?
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course   Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, courseId])
+  @@index([tenantId, userId])
+  @@map("enrollments")
+}
+
+enum LessonProgressStatus {
+  NOT_STARTED
+  IN_PROGRESS
+  COMPLETED
+}
+
+model LessonProgress {
+  id                  String   @id @default(uuid())
+  tenantId            String
+  userId              String
+  lessonId            String
+  status              LessonProgressStatus @default(NOT_STARTED)
+  lastPositionMs      Int?
+  percentWatched      Float?
+  lastClientTimestamp DateTime?
+  completedAt         DateTime?
+  updatedAt           DateTime @updatedAt
+
+  tenant   Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  lesson   Lesson @relation(fields: [lessonId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, lessonId])
+  @@index([tenantId, userId])
+  @@map("lesson_progresses")
+}
+
+// -------------------------------------------------------------
+// PHASE 4: QUIZZES, ASSIGNMENTS, CODING LABS, CERTIFICATES & OUTBOX
+// -------------------------------------------------------------
+
+enum AssessmentStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum QuestionType {
+  MULTIPLE_CHOICE
+  TRUE_FALSE
+  SHORT_ANSWER
+}
+
+enum QuizAttemptStatus {
+  IN_PROGRESS
+  SUBMITTED
+  GRADED
+  EXPIRED
+}
+
+enum SubmissionStatus {
+  SUBMITTED
+  RESUBMITTED
+  GRADED
+  RETURNED
+}
+
+enum CodingSubmissionStatus {
+  RECORDED_DISABLED
+  QUEUED
+  RUNNING
+  PASSED
+  FAILED
+  ERROR
+}
+
+enum OutboxStatus {
+  PENDING
+  PROCESSING
+  PROCESSED
+  FAILED
+}
+
+enum CertificateStatus {
+  ISSUED
+  REVOKED
+}
+
+model Quiz {
+  id                        String           @id @default(uuid())
+  tenantId                  String
+  courseId                  String
+  lessonId                  String?
+  gradeId                   String?
+  authorId                  String
+  title                     String
+  description               String?
+  instructions              String?
+  status                    AssessmentStatus @default(DRAFT)
+  timeLimitMinutes          Int?
+  maxAttempts               Int              @default(1)
+  passingScorePercent       Int              @default(60)
+  releaseResultsImmediately Boolean          @default(true)
+  availableFrom             DateTime?
+  availableUntil            DateTime?
+  createdAt                 DateTime         @default(now())
+  updatedAt                 DateTime         @updatedAt
+
+  tenant    Tenant        @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  course    Course        @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson    Lesson?       @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  grade     GradeLevel?   @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  author    User          @relation("QuizAuthor", fields: [authorId], references: [id])
+  questions Question[]
+  attempts  QuizAttempt[]
+
+  @@index([tenantId, courseId])
+  @@index([tenantId, gradeId])
+  @@index([tenantId, status])
+  @@map("quizzes")
+}
+
+model Question {
+  id            String       @id @default(uuid())
+  tenantId      String
+  quizId        String
+  type          QuestionType
+  prompt        String
+  explanation   String?
+  points        Int          @default(1)
+  orderIndex    Int          @default(0)
+  options       Json?
+  correctAnswer String
+  createdAt     DateTime     @default(now())
+  updatedAt     DateTime     @updatedAt
+
+  tenant  Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+
+  @@index([tenantId, quizId])
+  @@map("questions")
+}
+
+model QuizAttempt {
+  id              String            @id @default(uuid())
+  tenantId        String
+  quizId          String
+  userId          String
+  attemptNumber   Int
+  status          QuizAttemptStatus @default(IN_PROGRESS)
+  startedAt       DateTime          @default(now())
+  expiresAt       DateTime?
+  submittedAt     DateTime?
+  idempotencyKey  String?
+  scoreEarned     Float?
+  maxScore        Float?
+  scorePercent    Float?
+  passed          Boolean?
+  teacherFeedback String?
+  resultsReleased Boolean           @default(false)
+  createdAt       DateTime          @default(now())
+  updatedAt       DateTime          @updatedAt
+
+  tenant  Tenant       @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  quiz    Quiz         @relation(fields: [quizId], references: [id], onDelete: Cascade)
+  user    User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  answers QuizAnswer[]
+
+  @@unique([tenantId, quizId, userId, attemptNumber])
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, quizId, userId])
+  @@map("quiz_attempts")
+}
+
+model QuizAnswer {
+  id            String   @id @default(uuid())
+  tenantId      String
+  attemptId     String
+  questionId    String
+  response      String
+  isCorrect     Boolean?
+  pointsAwarded Float?
+  feedback      String?
+
+  tenant   Tenant      @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  attempt  QuizAttempt @relation(fields: [attemptId], references: [id], onDelete: Cascade)
+  question Question    @relation(fields: [questionId], references: [id], onDelete: Cascade)
+
+  @@unique([attemptId, questionId])
+  @@index([tenantId, attemptId])
+  @@map("quiz_answers")
+}
+
+model Assignment {
+  id                   String           @id @default(uuid())
+  tenantId             String
+  courseId             String
+  lessonId             String?
+  gradeId              String?
+  authorId             String
+  title                String
+  description          String
+  instructions         String?
+  practicalType        String           @default("DOCUMENT")
+  maxScore             Int              @default(100)
+  passingScore         Int              @default(50)
+  dueDate              DateTime?
+  allowLateSubmissions Boolean          @default(true)
+  allowResubmission    Boolean          @default(true)
+  allowedFileTypes     String[]         @default(["pdf", "docx", "xlsx", "pptx", "png", "jpg", "txt", "csv", "zip"])
+  maxFileSizeBytes     Int              @default(5242880)
+  status               AssessmentStatus @default(DRAFT)
+  createdAt            DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  tenant      Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  course      Course                 @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson      Lesson?                @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  grade       GradeLevel?            @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  author      User                   @relation("AssignmentAuthor", fields: [authorId], references: [id])
+  submissions AssignmentSubmission[]
+
+  @@index([tenantId, courseId])
+  @@index([tenantId, gradeId])
+  @@index([tenantId, status])
+  @@map("assignments")
+}
+
+model AssignmentSubmission {
+  id                   String           @id @default(uuid())
+  tenantId             String
+  assignmentId         String
+  userId               String
+  status               SubmissionStatus @default(SUBMITTED)
+  textResponse         String?
+  submissionNotes      String?
+  attachmentStorageKey String?
+  attachmentFileName   String?
+  attachmentMimeType   String?
+  attachmentSizeBytes  Int?
+  submissionCount      Int              @default(1)
+  isLate               Boolean          @default(false)
+  idempotencyKey       String?
+  score                Float?
+  feedback             String?
+  gradedById           String?
+  gradedAt             DateTime?
+  submittedAt          DateTime         @default(now())
+  updatedAt            DateTime         @updatedAt
+
+  tenant     Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  assignment Assignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  user       User       @relation("AssignmentStudent", fields: [userId], references: [id], onDelete: Cascade)
+  gradedBy   User?      @relation("AssignmentGrader", fields: [gradedById], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, assignmentId, userId])
+  @@index([tenantId, assignmentId])
+  @@index([tenantId, userId])
+  @@map("assignment_submissions")
+}
+
+model CodingExercise {
+  id           String           @id @default(uuid())
+  tenantId     String
+  courseId     String
+  lessonId     String?
+  gradeId      String?
+  authorId     String
+  title        String
+  description  String
+  instructions String?
+  language     String           @default("python")
+  starterCode  String           @default("")
+  solutionCode String?
+  testCases    Json
+  maxScore     Int              @default(100)
+  status       AssessmentStatus @default(DRAFT)
+  createdAt    DateTime         @default(now())
+  updatedAt    DateTime         @updatedAt
+
+  tenant      Tenant             @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  course      Course             @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  lesson      Lesson?            @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  grade       GradeLevel?        @relation(fields: [gradeId], references: [id], onDelete: SetNull)
+  author      User               @relation("CodingExerciseAuthor", fields: [authorId], references: [id])
+  submissions CodingSubmission[]
+
+  @@index([tenantId, courseId])
+  @@index([tenantId, gradeId])
+  @@map("coding_exercises")
+}
+
+model CodingSubmission {
+  id             String                 @id @default(uuid())
+  tenantId       String
+  exerciseId     String
+  userId         String
+  language       String
+  sourceCode     String
+  status         CodingSubmissionStatus @default(RECORDED_DISABLED)
+  statusReason   String
+  stdout         String?
+  stderr         String?
+  testResults    Json?
+  score          Float?
+  idempotencyKey String?
+  submittedAt    DateTime               @default(now())
+
+  tenant   Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  exercise CodingExercise @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+  user     User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, exerciseId, userId])
+  @@map("coding_submissions")
+}
+
+model Certificate {
+  id               String            @id @default(uuid())
+  tenantId         String
+  courseId         String
+  userId           String
+  verificationCode String            @unique
+  recipientName    String
+  courseTitle      String
+  organizationName String
+  status           CertificateStatus @default(ISSUED)
+  issuedAt         DateTime          @default(now())
+  revokedAt        DateTime?
+  revokeReason     String?
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, courseId, userId])
+  @@index([tenantId, userId])
+  @@index([verificationCode])
+  @@map("certificates")
+}
+
+model OutboxJob {
+  id             String       @id @default(uuid())
+  tenantId       String
+  queueName      String
+  jobName        String
+  idempotencyKey String
+  payload        Json
+  status         OutboxStatus @default(PENDING)
+  attempts       Int          @default(0)
+  maxAttempts    Int          @default(3)
+  lastError      String?
+  nextRunAt      DateTime     @default(now())
+  processedAt    DateTime?
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([status, nextRunAt])
+  @@index([tenantId, queueName])
+  @@map("outbox_jobs")
+}
+
+// -------------------------------------------------------------
+// PHASE 5: GUARDIAN PORTAL, NOTIFICATIONS & AI TUTOR
+// -------------------------------------------------------------
+
+enum GuardianLinkStatus {
+  PENDING
+  VERIFIED
+  REVOKED
+}
+
+enum NotificationType {
+  SYSTEM
+  ENROLLMENT
+  ASSESSMENT_GRADED
+  ASSIGNMENT_DUE
+  CERTIFICATE_ISSUED
+  GUARDIAN_LINK
+  ANNOUNCEMENT
+}
+
+enum NotificationChannel {
+  IN_APP
+  EMAIL
+  BOTH
+}
+
+enum NotificationDeliveryStatus {
+  NOT_APPLICABLE
+  PENDING
+  SENT
+  LOGGED_LOCAL
+  FAILED
+}
+
+enum AiMessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum AiUsageStatus {
+  COMPLETED
+  UNCONFIGURED
+  RATE_LIMITED
+  QUOTA_EXCEEDED
+  ERROR
+  TIMEOUT
+}
+
+model GuardianLink {
+  id                    String             @id @default(uuid())
+  tenantId              String
+  guardianUserId        String
+  studentUserId         String
+  relationship          String             @default("PARENT")
+  status                GuardianLinkStatus @default(PENDING)
+  consentGranted        Boolean            @default(false)
+  consentGrantedAt      DateTime?
+  verifiedByUserId      String?
+  verifiedAt            DateTime?
+  revokedAt             DateTime?
+  canViewProgress       Boolean            @default(true)
+  canViewReleasedGrades Boolean            @default(true)
+  canViewCertificates   Boolean            @default(true)
+  notes                 String?
+  createdAt             DateTime           @default(now())
+  updatedAt             DateTime           @updatedAt
+
+  tenant     Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  guardian   User   @relation("GuardianUser", fields: [guardianUserId], references: [id], onDelete: Cascade)
+  student    User   @relation("StudentUser", fields: [studentUserId], references: [id], onDelete: Cascade)
+  verifiedBy User?  @relation("VerifiedByUser", fields: [verifiedByUserId], references: [id], onDelete: SetNull)
+
+  @@unique([tenantId, guardianUserId, studentUserId])
+  @@index([tenantId, guardianUserId, status])
+  @@index([tenantId, studentUserId])
+  @@map("guardian_links")
+}
+
+model Notification {
+  id                  String                     @id @default(uuid())
+  tenantId            String
+  userId              String
+  type                NotificationType           @default(SYSTEM)
+  channel             NotificationChannel        @default(IN_APP)
+  title               String
+  message             String
+  linkUrl             String?
+  dedupeKey           String?
+  isRead              Boolean                    @default(false)
+  readAt              DateTime?
+  emailDeliveryStatus NotificationDeliveryStatus @default(NOT_APPLICABLE)
+  emailError          String?
+  createdAt           DateTime                   @default(now())
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, dedupeKey])
+  @@index([tenantId, userId, isRead, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("notifications")
+}
+
+model NotificationPreference {
+  id                String   @id @default(uuid())
+  tenantId          String
+  userId            String
+  inAppEnabled      Boolean  @default(true)
+  emailEnabled      Boolean  @default(true)
+  assessmentAlerts  Boolean  @default(true)
+  certificateAlerts Boolean  @default(true)
+  updatedAt         DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@map("notification_preferences")
+}
+
+model AiConversation {
+  id        String   @id @default(uuid())
+  tenantId  String
+  userId    String
+  courseId  String?
+  lessonId  String?
+  title     String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant   Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user     User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course   Course?         @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  lesson   Lesson?         @relation(fields: [lessonId], references: [id], onDelete: SetNull)
+  messages AiMessage[]
+  usage    AiUsageRecord[]
+
+  @@index([tenantId, userId, updatedAt])
+  @@index([tenantId, courseId])
+  @@map("ai_conversations")
+}
+
+model AiMessage {
+  id                     String        @id @default(uuid())
+  tenantId               String
+  conversationId         String
+  role                   AiMessageRole
+  content                String
+  isUnconfiguredFallback Boolean       @default(false)
+  createdAt              DateTime      @default(now())
+
+  tenant       Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  conversation AiConversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+
+  @@index([tenantId, conversationId, createdAt])
+  @@map("ai_messages")
+}
+
+model AiUsageRecord {
+  id               String        @id @default(uuid())
+  tenantId         String
+  userId           String
+  conversationId   String?
+  provider         String
+  model            String?
+  status           AiUsageStatus
+  promptTokens     Int?
+  completionTokens Int?
+  totalTokens      Int?
+  latencyMs        Int?
+  errorMessage     String?
+  createdAt        DateTime      @default(now())
+
+  tenant       Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user         User            @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversation AiConversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, userId, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("ai_usage_records")
+}
+
+enum BillingEventStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FAILED
+}
+
+// Per-plan entitlement. Numeric keys use limitValue (null = unlimited); feature flags use enabled.
+model PlanEntitlement {
+  id         String   @id @default(uuid())
+  planId     String
+  key        String
+  limitValue Int?
+  enabled    Boolean  @default(true)
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  plan       Plan     @relation(fields: [planId], references: [id], onDelete: Cascade)
+
+  @@unique([planId, key])
+  @@index([planId])
+  @@map("plan_entitlements")
+}
+
+// Metered usage counters per tenant, metric and period bucket (e.g. UTC day "2026-11-25").
+model UsageRecord {
+  id        String   @id @default(uuid())
+  tenantId  String
+  metric    String
+  periodKey String
+  quantity  Int      @default(0)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  tenant    Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, metric, periodKey])
+  @@index([tenantId])
+  @@map("usage_records")
+}
+
+// Idempotency ledger for provider webhooks. Not tenant-FK'd so billing history survives tenant removal.
+model BillingWebhookEvent {
+  id          String             @id @default(uuid())
+  provider    String
+  eventId     String
+  eventType   String
+  tenantId    String?
+  payload     Json
+  status      BillingEventStatus @default(RECEIVED)
+  error       String?
+  receivedAt  DateTime           @default(now())
+  processedAt DateTime?
+
+  @@unique([provider, eventId])
+  @@index([tenantId])
+  @@index([status])
+  @@map("billing_webhook_events")
+}
+
+// -------------------------------------------------------------
+// CLASS 5 GAMIFICATION & TEXTBOOK READING PROGRESS
+// -------------------------------------------------------------
+
+model LearnerGamification {
+  id            String   @id @default(uuid())
+  tenantId      String
+  userId        String
+  totalXp       Int      @default(0)
+  currentStreak Int      @default(0)
+  longestStreak Int      @default(0)
+  lastActiveDay String?
+  awardedEvents Json     @default("[]")
+  earnedBadges  Json     @default("[]")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId])
+  @@index([tenantId])
+  @@map("learner_gamification")
+}
+
+model TextbookReadingProgress {
+  id                String   @id @default(uuid())
+  tenantId          String
+  userId            String
+  courseId          String
+  currentPage       Int      @default(1)
+  furthestPage      Int      @default(1)
+  totalPages        Int      @default(1)
+  visitedPages      Json     @default("[]")
+  completedChapters Json     @default("[]")
+  lastTopicSlug     String?
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  course Course @relation(fields: [courseId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, userId, courseId])
+  @@index([tenantId, userId])
+  @@map("textbook_reading_progress")
+}

@@ -1,0 +1,166 @@
+/* ==========================================================================
+ * Liquid Glass Surface Primitives & Accessibility Fallbacks
+ * ========================================================================== */
+
+@layer components {
+  /* Tier 0: Ambient luminous green-blue backdrop */
+  .glass-canvas {
+    background-color: var(--color-canvas-base);
+    background-image:
+      radial-gradient(62% 52% at 8% 6%, rgba(13, 116, 214, 0.12) 0%, transparent 70%),
+      radial-gradient(56% 52% at 92% 10%, rgba(20, 158, 92, 0.11) 0%, transparent 72%),
+      radial-gradient(60% 56% at 52% 96%, rgba(18, 165, 163, 0.10) 0%, transparent 72%),
+      linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(229, 242, 243, 0.45) 100%);
+  }
+
+  @media (min-width: 768px) {
+    .glass-canvas {
+      background-attachment: fixed;
+    }
+  }
+
+  /* Tier 1: Standard Liquid Glass content card */
+  .glass-surface {
+    background-color: var(--glass-bg-surface);
+    background-image: var(--glass-sheen);
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight-top),
+      inset 0 0 0 1px var(--glass-highlight-inner),
+      var(--shadow-glass);
+  }
+
+  .glass-surface-interactive {
+    background-color: var(--glass-bg-surface);
+    background-image: var(--glass-sheen);
+    -webkit-backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-md)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight-top),
+      inset 0 0 0 1px var(--glass-highlight-inner),
+      var(--shadow-glass);
+    transition:
+      transform var(--duration-normal) var(--ease-liquid),
+      border-color var(--duration-normal) var(--ease-liquid),
+      box-shadow var(--duration-normal) var(--ease-liquid),
+      background-color var(--duration-normal) var(--ease-liquid);
+  }
+
+  .glass-surface-interactive:hover {
+    transform: translateY(-2px);
+    background-color: var(--glass-bg-elevated);
+    border-color: var(--glass-border-strong);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight-top),
+      inset 0 0 0 1px var(--glass-highlight-inner),
+      var(--shadow-glass-glow);
+  }
+
+  /* Tier 2: Elevated Liquid Glass (navbar, sidebar, dropdowns, modals, toasts) */
+  .glass-elevated {
+    background-color: var(--glass-bg-elevated);
+    background-image: var(--glass-sheen);
+    -webkit-backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    backdrop-filter: blur(var(--glass-blur-lg)) saturate(var(--glass-saturate));
+    border: 1px solid var(--glass-border-strong);
+    box-shadow:
+      inset 0 1px 0 var(--glass-highlight-top),
+      inset 0 0 0 1px var(--glass-highlight-inner),
+      var(--shadow-glass-lg);
+  }
+
+  /* Tier 3: Subtle translucent controls (inputs, selects, glass buttons) */
+  .glass-control {
+    background-color: rgba(255, 255, 255, 0.80);
+    -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(140%);
+    backdrop-filter: blur(var(--glass-blur-sm)) saturate(140%);
+    border: 1px solid var(--glass-border-strong);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.85),
+      var(--shadow-glass-sm);
+    transition:
+      border-color var(--duration-fast) var(--ease-liquid),
+      background-color var(--duration-fast) var(--ease-liquid),
+      box-shadow var(--duration-fast) var(--ease-liquid);
+  }
+
+  .glass-control:hover {
+    background-color: rgba(255, 255, 255, 0.92);
+  }
+
+  .glass-pill {
+    background: var(--gradient-brand-soft);
+    -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(150%);
+    backdrop-filter: blur(var(--glass-blur-sm)) saturate(150%);
+    border: 1px solid rgba(18, 165, 163, 0.24);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
+  }
+
+  /* Signature luminous green-blue Liquid Glass hero banner */
+  .glass-hero {
+    position: relative;
+    background: var(--gradient-hero);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.38),
+      var(--shadow-glass-lg);
+  }
+
+  .glass-hero-chip {
+    background: rgba(255, 255, 255, 0.16);
+    -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(160%);
+    backdrop-filter: blur(var(--glass-blur-sm)) saturate(160%);
+    border: 1px solid rgba(255, 255, 255, 0.28);
+    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.30);
+  }
+}
+
+/* Fallback when backdrop-filter is unsupported */
+@supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  .glass-surface,
+  .glass-surface-interactive,
+  .glass-elevated,
+  .glass-control {
+    background-color: rgba(255, 255, 255, 0.96);
+  }
+}
+
+/* Accessibility: Reduced transparency */
+@media (prefers-reduced-transparency: reduce) {
+  .glass-surface,
+  .glass-surface-interactive,
+  .glass-elevated,
+  .glass-control,
+  .glass-pill,
+  .glass-hero-chip {
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+  }
+
+  .glass-surface,
+  .glass-surface-interactive,
+  .glass-elevated,
+  .glass-control {
+    background-color: #ffffff !important;
+    background-image: none !important;
+  }
+
+  .glass-hero-chip {
+    background: rgba(11, 34, 48, 0.26) !important;
+  }
+}
+
+/* Accessibility: Reduced motion */
+@media (prefers-reduced-motion: reduce) {
+  .glass-surface-interactive,
+  .glass-control {
+    transition: none !important;
+  }
+
+  .glass-surface-interactive:hover {
+    transform: none !important;
+  }
+}

@@ -1,0 +1,703 @@
+{
+  "school": {
+    "name": "Queen Mary School (Grant Road)",
+    "slug": "queen-mary-school",
+    "grade": {
+      "name": "Class 5",
+      "slug": "class-5",
+      "description": "Primary computer skills, digital safety, problem-solving, presentations, and beginner block coding."
+    }
+  },
+  "course": {
+    "title": "My Digital World — Information Technology (Class 5)",
+    "slug": "my-digital-world-class-5",
+    "summary": "Nine chapters of computer skills, digital safety, problem-solving, presentations, and beginner coding.",
+    "status": "PUBLISHED",
+    "chapters": [
+      {
+        "order": 1,
+        "title": "Let’s Enter the Digital World",
+        "theme": "All about Me",
+        "objectives": [
+          "Explain what a computer is and name common digital devices.",
+          "Identify input, processing, output, and storage functions (IPO cycle).",
+          "Tell the difference between hardware and software.",
+          "Recognise common uses of computers at home, school, and work.",
+          "Follow simple rules for health, care, and digital safety."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "1.1–1.2 What Is a Computer & Digital Devices Around Us",
+            "type": "READING",
+            "content": "A computer is an electronic device that accepts raw data, follows instructions to process it into meaningful information, and saves it in storage. Common digital devices include desktops, laptops, tablets, smartphones, smartwatches, and digital cameras."
+          },
+          {
+            "order": 2,
+            "title": "1.3–1.5 The IPO Cycle, Hardware, Software & Peripherals",
+            "type": "READING",
+            "content": "Computers follow the IPO cycle: Input (keyboard, mouse, microphone, scanner, webcam, touch screen), Process (CPU/software working on data), Output (monitor, printer, speakers, headphones, projector), and Storage (HDD, SSD, USB flash drive, memory card). Hardware is physical equipment; software is the programs and instructions."
+          },
+          {
+            "order": 3,
+            "title": "1.6–1.7 Uses of Computers & Staying Safe and Healthy",
+            "type": "READING",
+            "content": "Computers help at school, home, hospitals, shops, banks, and transport. Safe habits: sit with good posture, take screen breaks, keep food/drinks away, never touch plugs with wet hands, use strong passwords without sharing them, and ask an adult before sharing personal details or opening unknown links."
+          },
+          {
+            "order": 4,
+            "title": "Class Activity & Review: Find the Computer Around You",
+            "type": "ACTIVITY",
+            "content": "Identify five digital devices around you, note one task for each, identify one input and one output method for a chosen device, and draw a labelled IPO cycle for an everyday task."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Computer",
+            "definition": "An electronic device that processes data using instructions."
+          },
+          {
+            "term": "Data",
+            "definition": "Raw facts entered into or stored by a computer."
+          },
+          {
+            "term": "Information",
+            "definition": "Meaningful, organised data."
+          },
+          {
+            "term": "Hardware",
+            "definition": "The physical parts of a computer."
+          },
+          {
+            "term": "Software",
+            "definition": "Programs and instructions used by a computer."
+          },
+          {
+            "term": "Peripheral",
+            "definition": "An extra device connected to a computer."
+          },
+          {
+            "term": "Storage",
+            "definition": "The place or method used to keep data for later."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "What is a computer?",
+            "answer": "An electronic device that accepts data, processes it by following instructions, and produces information."
+          },
+          {
+            "question": "Arrange these stages in the correct order: output, input, process.",
+            "answer": "Input, process, output."
+          },
+          {
+            "question": "Write two examples each of hardware and software.",
+            "answer": "Hardware: keyboard and monitor. Software: word processor and web browser."
+          },
+          {
+            "question": "Is a printer an input or output device? Give a reason.",
+            "answer": "Output device, because it produces a printed result."
+          },
+          {
+            "question": "Name one storage device.",
+            "answer": "SSD, hard drive, USB flash drive, or memory card."
+          },
+          {
+            "question": "Why should you never share your password with a friend?",
+            "answer": "A password protects an account; sharing it allows someone else to access your account."
+          }
+        ]
+      },
+      {
+        "order": 2,
+        "title": "Let’s Write",
+        "theme": "People, Places and Safety",
+        "objectives": [
+          "Explain what a word processor is used for.",
+          "Create, open, save, and close a document.",
+          "Type, select, edit, copy, cut, and paste text.",
+          "Change text appearance, alignment, and use bullets or numbering.",
+          "Prepare a clear, readable, spell-checked document."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "2.1–2.3 Word-Processing Window & Saving Documents",
+            "type": "READING",
+            "content": "Word processors (Microsoft Word, Google Docs, LibreOffice Writer) contain a Title bar, Ribbon/toolbar, Document area, Cursor/insertion point, Scroll bar, and Status bar. Always save files with meaningful names like My_Digital_World."
+          },
+          {
+            "order": 2,
+            "title": "2.4–2.5 Editing Keys, Shortcuts & Clipboard Actions",
+            "type": "READING",
+            "content": "Use Spacebar, Enter, Backspace, Delete, Shift, Caps Lock, Arrow keys, and Undo (Ctrl+Z / Cmd+Z). Copy duplicates selected text (Ctrl+C / Cmd+C), Cut moves it to the clipboard (Ctrl+X / Cmd+X), and Paste inserts it (Ctrl+V / Cmd+V)."
+          },
+          {
+            "order": 3,
+            "title": "2.6–2.8 Formatting, Lists, Spell Check & Neat Documents",
+            "type": "READING",
+            "content": "Format font, size, bold, italic, underline, colour, and alignment (centre titles, left-align paragraphs). Use bullets for unordered items and numbering for ordered steps. Always proofread manually even after running spell check."
+          },
+          {
+            "order": 4,
+            "title": "Practical Lab: Write a Classroom Safety Notice",
+            "type": "ACTIVITY",
+            "content": "Create a document titled 'Stay Safe Around Computers' (bold, larger, centred), add 5 bulleted safety rules, add 1 closing instruction about damaged cables, proofread, and save as Computer_Safety_Notice."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Word processor",
+            "definition": "Software used to create and edit text documents."
+          },
+          {
+            "term": "Document",
+            "definition": "A file containing text and possibly other items."
+          },
+          {
+            "term": "Cursor",
+            "definition": "A pointer or blinking insertion point."
+          },
+          {
+            "term": "Formatting",
+            "definition": "Changing how text or a page looks."
+          },
+          {
+            "term": "Alignment",
+            "definition": "The position of text between the page margins."
+          },
+          {
+            "term": "Clipboard",
+            "definition": "A temporary place for items that have been copied or cut."
+          },
+          {
+            "term": "Spell check",
+            "definition": "A tool that helps find possible spelling errors."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "What is the difference between Save and Save As?",
+            "answer": "Save updates the current file; Save As lets you choose a new name, location, or file type."
+          },
+          {
+            "question": "Which key usually starts a new paragraph?",
+            "answer": "Enter."
+          },
+          {
+            "question": "Explain the difference between Copy and Cut.",
+            "answer": "Copy duplicates selected text while keeping the original; Cut removes it to paste elsewhere."
+          },
+          {
+            "question": "When would you use a numbered list instead of a bulleted list?",
+            "answer": "When order matters, such as steps or instructions."
+          }
+        ]
+      },
+      {
+        "order": 3,
+        "title": "Let’s Work with Numbers",
+        "theme": "Food We Eat",
+        "objectives": [
+          "Describe a spreadsheet and name common uses.",
+          "Identify workbooks, worksheets, rows, columns, and cells.",
+          "Enter and edit text labels, numeric values, and dates.",
+          "Use simple arithmetic formulas and built-in functions.",
+          "Format spreadsheet tables clearly."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "3.1–3.3 Workbooks, Worksheets, Rows, Columns & Cells",
+            "type": "READING",
+            "content": "Spreadsheets (Excel, Google Sheets, LibreOffice Calc) organise data into numbered rows and lettered columns. A cell address combines column and row (e.g., B3), and a range spans multiple cells (e.g., A1:A5)."
+          },
+          {
+            "order": 2,
+            "title": "3.4–3.7 Formulas, Functions & Formatting Food Charts",
+            "type": "READING",
+            "content": "Formulas begin with '=' and support +, -, *, and /. Core functions include SUM, AVERAGE, MIN, MAX, and COUNT. Bold headings, widen columns, keep consistent data types per column, and avoid excessive colours."
+          },
+          {
+            "order": 3,
+            "title": "Practical Lab: Make a Healthy Food Chart",
+            "type": "ACTIVITY",
+            "content": "Create a workbook with columns Fruit and Quantity (A1:B1), list 4 fruits and counts in rows 2–5, calculate the total in B6 using =SUM(B2:B5), format headings bold, and save as Healthy_Food_Chart."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Spreadsheet",
+            "definition": "A program that organises information in rows and columns."
+          },
+          {
+            "term": "Workbook",
+            "definition": "A spreadsheet file."
+          },
+          {
+            "term": "Worksheet",
+            "definition": "A sheet inside a workbook."
+          },
+          {
+            "term": "Cell",
+            "definition": "A box at the intersection of a row and a column."
+          },
+          {
+            "term": "Cell address",
+            "definition": "The letter and number used to identify a cell."
+          },
+          {
+            "term": "Formula",
+            "definition": "An expression that performs a calculation."
+          },
+          {
+            "term": "Function",
+            "definition": "A built-in formula for a common task."
+          },
+          {
+            "term": "Range",
+            "definition": "A group of selected cells."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "What is the cell address of the cell in column D and row 5?",
+            "answer": "D5."
+          },
+          {
+            "question": "Which symbol usually comes first in a spreadsheet formula?",
+            "answer": "An equals sign (=)."
+          },
+          {
+            "question": "Write a formula to add the values in cells C2 and C3.",
+            "answer": "=C2+C3."
+          },
+          {
+            "question": "Which function finds the smallest number in a range?",
+            "answer": "MIN."
+          }
+        ]
+      },
+      {
+        "order": 4,
+        "title": "Let’s Get into Action",
+        "theme": "The World of Animals",
+        "objectives": [
+          "Use a mouse or touchpad accurately (point, click, double-click, right-click, drag, scroll).",
+          "Open and close applications safely.",
+          "Use drawing tools (pencil, brush, shapes, fill, eraser, text, undo).",
+          "Organise files in named folders and verify saved work."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "4.1–4.3 Mouse Actions & Digital Drawing Tools",
+            "type": "READING",
+            "content": "Master click, double-click, right-click, drag, and scroll. Build drawings starting with large shapes before adding details, using pencil, brush, shape, fill, eraser, text, and Undo tools."
+          },
+          {
+            "order": 2,
+            "title": "4.4–4.5 Organising Files & Folders + Animal Fact Picture Project",
+            "type": "ACTIVITY",
+            "content": "Draw a recognisable animal, label its name and two verified facts with the text tool, save in your class folder as Tiger_Picture (or Animal_Fact_Picture), close, and reopen to verify."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Application",
+            "definition": "A program designed for a particular task."
+          },
+          {
+            "term": "Pointer",
+            "definition": "The on-screen arrow or marker controlled by a mouse or touchpad."
+          },
+          {
+            "term": "Click",
+            "definition": "Pressing and releasing a mouse button once."
+          },
+          {
+            "term": "Drag",
+            "definition": "Holding an object or selection while moving it."
+          },
+          {
+            "term": "File",
+            "definition": "A saved item on a computer."
+          },
+          {
+            "term": "Folder",
+            "definition": "A container used to organise files."
+          },
+          {
+            "term": "Undo",
+            "definition": "A command that reverses the last action."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "What is the difference between a click and a double-click?",
+            "answer": "A click is one press and release; a double-click is two quick clicks."
+          },
+          {
+            "question": "Name three tools found in a drawing program.",
+            "answer": "Pencil, brush, shape, fill, eraser, or text tool."
+          },
+          {
+            "question": "What is the purpose of a folder?",
+            "answer": "To organise files and make them easier to find."
+          }
+        ]
+      },
+      {
+        "order": 5,
+        "title": "Let’s Present",
+        "theme": "The World of Plants",
+        "objectives": [
+          "Explain what presentation software is used for.",
+          "Identify slides, layouts, themes, and placeholders.",
+          "Add and format concise text and relevant pictures.",
+          "Use transitions and animations thoughtfully and present clearly."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "5.1–5.3 Presentation Window & Slide Planning",
+            "type": "READING",
+            "content": "Presentation apps (PowerPoint, Google Slides, LibreOffice Impress) include a Slide thumbnail pane, Slide area, Toolbar, Placeholders, and Notes area. Plan slide order on paper before designing."
+          },
+          {
+            "order": 2,
+            "title": "5.4–5.7 Themes, Layouts, Transitions & Plant Slide Deck Lab",
+            "type": "ACTIVITY",
+            "content": "Build a 5-slide presentation ('The Wonderful World of Plants': Title, What plants need, Parts of a plant, Why plants matter, How we can help) with one main idea per slide, high contrast, subtle transitions, and save as Wonderful_World_of_Plants."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Presentation",
+            "definition": "A set of slides used to explain information to an audience."
+          },
+          {
+            "term": "Slide",
+            "definition": "One page or screen in a presentation."
+          },
+          {
+            "term": "Theme",
+            "definition": "A matching set of colours, fonts and effects."
+          },
+          {
+            "term": "Layout",
+            "definition": "The arrangement of content on a slide."
+          },
+          {
+            "term": "Placeholder",
+            "definition": "An area where content can be added."
+          },
+          {
+            "term": "Transition",
+            "definition": "An effect between slides."
+          },
+          {
+            "term": "Animation",
+            "definition": "An effect applied to an object on a slide."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "What is the difference between a theme and a layout?",
+            "answer": "A theme provides matching colours, fonts, and effects; a layout arranges content on a slide."
+          },
+          {
+            "question": "Why should you avoid placing a full paragraph on every slide?",
+            "answer": "Long paragraphs make slides crowded and hard to read."
+          },
+          {
+            "question": "Explain the difference between a transition and an animation.",
+            "answer": "A transition happens between slides; an animation affects an object on a slide."
+          }
+        ]
+      },
+      {
+        "order": 6,
+        "title": "Let’s Explore the Web",
+        "theme": "Water and Air",
+        "objectives": [
+          "Distinguish between the internet and the World Wide Web.",
+          "Identify browsers, websites, web pages, URLs, hyperlinks, and search engines.",
+          "Use focused keywords and evaluate source reliability.",
+          "Follow core rules for staying safe online."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "6.1–6.4 Internet vs. Web, Browsers, Keywords & Fact-Checking",
+            "type": "READING",
+            "content": "The internet is the global network connecting devices; the World Wide Web is the collection of linked pages accessed via browsers using URLs and hyperlinks. Use focused search keywords and check authorship, purpose, date, and corroborating sources."
+          },
+          {
+            "order": 2,
+            "title": "6.5–6.6 Online Safety Rules & Water/Air Mini Fact Sheet",
+            "type": "ACTIVITY",
+            "content": "Follow online safety rules (never share passwords, addresses, phone numbers, or photos; never meet online strangers; tell a trusted adult if uncomfortable). With teacher guidance, research one question on water or air and write 3 facts in your own words with source attribution."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Internet",
+            "definition": "A worldwide network that connects devices."
+          },
+          {
+            "term": "World Wide Web",
+            "definition": "Linked pages and resources accessed through the internet."
+          },
+          {
+            "term": "Browser",
+            "definition": "Software used to open websites."
+          },
+          {
+            "term": "Website",
+            "definition": "A group of related web pages."
+          },
+          {
+            "term": "URL",
+            "definition": "The address of a web resource."
+          },
+          {
+            "term": "Hyperlink",
+            "definition": "A link to another page or resource."
+          },
+          {
+            "term": "Search engine",
+            "definition": "A service that helps find information."
+          },
+          {
+            "term": "Keyword",
+            "definition": "An important word used in a search."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "What is the difference between the internet and the World Wide Web?",
+            "answer": "The internet is the worldwide connection network; the Web is a collection of linked pages accessed through it."
+          },
+          {
+            "question": "Write two questions you should ask before trusting information on a website.",
+            "answer": "Who created it? When was it updated? Can the fact be checked elsewhere? What is its purpose?"
+          },
+          {
+            "question": "What should you do if a stranger online asks to meet you?",
+            "answer": "Do not meet them and tell a trusted adult immediately."
+          }
+        ]
+      },
+      {
+        "order": 7,
+        "title": "Computational Thinking Unplugged",
+        "theme": "On the Go",
+        "objectives": [
+          "Explain computational thinking in simple terms.",
+          "Apply decomposition, pattern recognition, abstraction, and algorithm design.",
+          "Distinguish sequence, decisions (conditions), and repetition.",
+          "Debug step-by-step instructions."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "7.1–7.5 Decomposition, Pattern Recognition & Abstraction",
+            "type": "READING",
+            "content": "Computational thinking breaks big tasks into smaller parts (decomposition), spots repeating rules (pattern recognition), focuses only on essential details (abstraction), and writes ordered steps (algorithms)."
+          },
+          {
+            "order": 2,
+            "title": "7.6–7.8 Algorithms, Sequence, Decisions, Repetition & Grid Debugging Lab",
+            "type": "ACTIVITY",
+            "content": "Understand sequence, if/else conditions, and loops. Draw a 5x5 grid with START and TREASURE, write FORWARD / TURN LEFT / TURN RIGHT instructions, have a partner execute them literally, and debug any errors."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Computational thinking",
+            "definition": "A clear way of solving problems."
+          },
+          {
+            "term": "Decomposition",
+            "definition": "Breaking a problem into smaller parts."
+          },
+          {
+            "term": "Pattern",
+            "definition": "A repeated feature or rule."
+          },
+          {
+            "term": "Abstraction",
+            "definition": "Focusing on important details."
+          },
+          {
+            "term": "Algorithm",
+            "definition": "A step-by-step set of instructions."
+          },
+          {
+            "term": "Sequence",
+            "definition": "The order of steps."
+          },
+          {
+            "term": "Debugging",
+            "definition": "Finding and correcting mistakes."
+          },
+          {
+            "term": "Condition",
+            "definition": "A statement that can be true or false."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "Find the next two numbers: 5, 10, 15, 20, __, __.",
+            "answer": "25, 30."
+          },
+          {
+            "question": "What does abstraction help us do?",
+            "answer": "Focus on important details and ignore unnecessary ones."
+          },
+          {
+            "question": "What does debugging mean?",
+            "answer": "Finding and correcting mistakes in instructions or a program."
+          }
+        ]
+      },
+      {
+        "order": 8,
+        "title": "Let’s Again Get into Action",
+        "theme": "The Wonderful World",
+        "objectives": [
+          "Plan a multi-file digital project before creating files.",
+          "Select the right application for notes, data tables, illustrations, and slides.",
+          "Organise all deliverables inside a structured project folder.",
+          "Review accuracy, clarity, design, safety, and give constructive feedback."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "8.1–8.5 Multi-Tool Capstone Project: The Wonderful World",
+            "type": "ACTIVITY",
+            "content": "Create folder Wonderful_World_Project containing: Topic_Notes (5–7 sentences + 3 verified facts), Topic_Chart (3-item table with formula), Topic_Picture (labelled drawing/image), and Topic_Presentation (3–4 slides). Review accuracy, clarity, design, organisation, and safety."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Project",
+            "definition": "A planned piece of work with a goal."
+          },
+          {
+            "term": "Research",
+            "definition": "Finding and checking information about a topic."
+          },
+          {
+            "term": "Source",
+            "definition": "The place where information comes from."
+          },
+          {
+            "term": "Organise",
+            "definition": "Arrange items so they are easy to find and use."
+          },
+          {
+            "term": "Review",
+            "definition": "Check work and decide what to improve."
+          },
+          {
+            "term": "Feedback",
+            "definition": "Helpful comments that can improve someone’s work."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "Which application would you use to calculate a total?",
+            "answer": "A spreadsheet program."
+          },
+          {
+            "question": "Why should project files be saved in one folder?",
+            "answer": "It keeps related work together and makes files easier to find."
+          }
+        ]
+      },
+      {
+        "order": 9,
+        "title": "Let’s Give Commands",
+        "theme": "Things We Make and Do",
+        "objectives": [
+          "Explain what commands, scripts, and programs are.",
+          "Identify sprites, stage, and block categories in visual block coding.",
+          "Use events, motion, looks, sequence, loops, and conditions.",
+          "Test and debug a beginner program responsibly."
+        ],
+        "lessons": [
+          {
+            "order": 1,
+            "title": "9.1–9.6 Commands, Block-Based Coding, Sequence, Loops & Conditions",
+            "type": "READING",
+            "content": "In visual block coding (such as Scratch), sprites perform scripts on a stage using Event, Motion, Looks, Sound, Control (wait, repeat loops, if conditions), and Sensing blocks. Order of commands determines program behaviour."
+          },
+          {
+            "order": 2,
+            "title": "9.7–9.8 Practical Coding Lab: Make a Character Move and Speak",
+            "type": "ACTIVITY",
+            "content": "Create a block-coding project triggered by 'when green flag clicked' that moves a sprite, displays a greeting, uses a repeat loop for movement, and tests/debugs one change at a time without sharing personal info."
+          }
+        ],
+        "vocabulary": [
+          {
+            "term": "Command",
+            "definition": "An instruction that tells a computer what to do."
+          },
+          {
+            "term": "Program",
+            "definition": "A set of instructions that a computer follows."
+          },
+          {
+            "term": "Block-based coding",
+            "definition": "Programming by joining visual instruction blocks."
+          },
+          {
+            "term": "Sprite",
+            "definition": "A character or object in a coding project."
+          },
+          {
+            "term": "Stage",
+            "definition": "The area where the project appears."
+          },
+          {
+            "term": "Script",
+            "definition": "A connected set of programming blocks."
+          },
+          {
+            "term": "Event",
+            "definition": "An action that starts a script."
+          },
+          {
+            "term": "Loop",
+            "definition": "A structure that repeats commands."
+          },
+          {
+            "term": "Condition",
+            "definition": "A test that can be true or false."
+          },
+          {
+            "term": "Debugging",
+            "definition": "Finding and correcting problems in a program."
+          }
+        ],
+        "reviewQuestions": [
+          {
+            "question": "What is the difference between a sprite and a stage?",
+            "answer": "A sprite is a character or object; the stage is the area where the project appears."
+          },
+          {
+            "question": "What does a loop do?",
+            "answer": "A loop repeats one or more commands."
+          },
+          {
+            "question": "Why should you avoid putting private information in a coding project?",
+            "answer": "Private information should be protected and not made public in a project."
+          }
+        ]
+      }
+    ]
+  }
+}
