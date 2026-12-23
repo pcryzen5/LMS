@@ -1,4 +1,4 @@
-import { Tenant, TenantMembership, TenantRole, User } from '@prisma/client';
+import { Tenant, TenantMembership, TenantRole, TenantSettings, User } from '@prisma/client';
 
 declare global {
   namespace Express {
@@ -11,7 +11,9 @@ declare global {
         activeTenantId: string | null;
         expiresAt: Date;
       };
-      prefetchedMemberships?: Array<TenantMembership & { tenant: Tenant }>;
+      prefetchedMemberships?: Array<
+        TenantMembership & { tenant: Tenant & { settings?: TenantSettings | null } }
+      >;
       tenantId?: string;
       membership?: TenantMembership;
       tenantRole?: TenantRole;

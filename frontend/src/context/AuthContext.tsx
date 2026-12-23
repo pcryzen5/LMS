@@ -1,5 +1,5 @@
 import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
-import { api } from '../services/api';
+import { api, clearApiCache } from '../services/api';
 import { Membership, Tenant, User } from '../types';
 
 interface AuthContextType {
@@ -77,7 +77,22 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, [runRefreshAuth]);
 
   const login = async (email: string, password: string): Promise<void> => {
-    await api.post('/auth/login', { email, password });
+    const res = await api.post<{
+      user: User;
+      activeTenant?: Tenant | null;
+      memberships?: Membership[];
+    }>('/auth/login', { email, password });
+
+    // Hydrate directly from the login payload to avoid a redundant /auth/me round trip
+    if (res.user && res.activeTenant !== undefined && Array.isArray(res.memberships)) {
+      refreshSeqRef.current += 1;
+      inFlightRefreshRef.current = null;
+      setUser(res.user);
+      setActiveTenant(res.activeTenant);
+      setMemberships(res.memberships);
+      setIsLoading(false);
+      return;
+    }
     await runRefreshAuth(true);
   };
 
@@ -93,11 +108,13 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   };
 
   const logout = async (): Promise<void> => {
+    clearApiCache();
     refreshSeqRef.current += 1;
     inFlightRefreshRef.current = null;
     try {
       await api.post('/auth/logout');
     } finally {
+      clearApiCache();
       setUser(null);
       setActiveTenant(null);
       setMemberships([]);
@@ -113,7 +130,15 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
 
     const switchPromise = (async () => {
-      await api.post('/auth/switch-tenant', { tenantId });
+      const res = await api.post<{ activeTenant?: Tenant | null }>('/auth/switch-tenant', {
+        tenantId,
+      });
+      if (res.activeTenant) {
+        refreshSeqRef.current += 1;
+        inFlightRefreshRef.current = null;
+        setActiveTenant(res.activeTenant);
+        return;
+      }
       await runRefreshAuth(true);
     })();
 

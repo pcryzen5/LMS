@@ -35,20 +35,26 @@ export const StudentDashboard: React.FC = () => {
       listCourses(activeTenant.id),
       getMyClass5Gamification().catch(() => null),
     ])
-      .then(async ([data, c5Data]) => {
+      .then(([data, c5Data]) => {
         if (cancelled) return;
         setCourses(data);
         setClass5Meta(c5Data);
-        const progresses = await Promise.all(
-          data.map((c) => getCourseProgress(activeTenant.id, c.id).catch(() => null))
-        );
-        if (cancelled) return;
-        for (let i = 0; i < data.length; i++) {
-          const prog = progresses[i];
-          if (prog && prog.nextLessonId && !prog.completed) {
-            setNextLesson({ courseId: data[i].id, lessonId: prog.nextLessonId });
-            break;
-          }
+        setLoading(false);
+
+        // Fetch per-course progress in the background so course cards render immediately
+        if (data.length > 0) {
+          void Promise.all(
+            data.map((c) => getCourseProgress(activeTenant.id, c.id).catch(() => null))
+          ).then((progresses) => {
+            if (cancelled) return;
+            for (let i = 0; i < data.length; i++) {
+              const prog = progresses[i];
+              if (prog && prog.nextLessonId && !prog.completed) {
+                setNextLesson({ courseId: data[i].id, lessonId: prog.nextLessonId });
+                break;
+              }
+            }
+          });
         }
       })
       .catch((err) => {

@@ -129,10 +129,10 @@
   --glass-highlight-top: rgba(255, 255, 255, 0.90);
   --glass-highlight-inner: rgba(255, 255, 255, 0.52);
 
-  --glass-blur-sm: 12px;
-  --glass-blur-md: 18px;
-  --glass-blur-lg: 26px;
-  --glass-saturate: 170%;
+  --glass-blur-sm: 6px;
+  --glass-blur-md: 10px;
+  --glass-blur-lg: 14px;
+  --glass-saturate: 140%;
   --glass-sheen: linear-gradient(
     135deg,
     rgba(255, 255, 255, 0.68) 0%,

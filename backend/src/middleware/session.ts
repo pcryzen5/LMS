@@ -42,7 +42,11 @@ export async function sessionMiddleware(
             include: {
               memberships: {
                 where: { isActive: true },
-                include: { tenant: true },
+                include: {
+                  tenant: {
+                    include: { settings: true },
+                  },
+                },
               },
             },
           },

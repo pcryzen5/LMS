@@ -25,13 +25,14 @@ import {
   Users,
   X,
 } from 'lucide-react';
-import React, { useEffect, useState } from 'react';
+import React, { Suspense, useEffect, useState } from 'react';
 import { Link, Navigate, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
-import { CardSkeleton } from '../components/ui/Skeleton';
+import { CardSkeleton, Skeleton } from '../components/ui/Skeleton';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
+import { prefetchRoute } from '../routes/routeLoaders';
 import { listNotifications } from '../services/phase5Api';
 
 interface NavLinkItem {
@@ -381,6 +382,8 @@ export const DashboardLayout: React.FC = () => {
                     <Link
                       key={link.href}
                       to={link.href}
+                      onMouseEnter={() => prefetchRoute(link.href)}
+                      onFocus={() => prefetchRoute(link.href)}
                       onClick={() => setSidebarOpen(false)}
                       className={`flex items-center gap-2.5 px-3 py-2 rounded-xl text-sm font-medium transition-all ${
                         isActive
@@ -565,9 +568,22 @@ export const DashboardLayout: React.FC = () => {
           </div>
         </header>
 
-        {/* Page Content */}
+        {/* Page Content — nested Suspense keeps sidebar and header steady during chunk loads */}
         <main className="flex-1 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
-          <Outlet />
+          <Suspense
+            fallback={
+              <div className="space-y-4">
+                <Skeleton className="h-20 w-full rounded-2xl" />
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+                  <Skeleton className="h-32 w-full rounded-2xl" />
+                  <Skeleton className="h-32 w-full rounded-2xl" />
+                  <Skeleton className="h-32 w-full rounded-2xl" />
+                </div>
+              </div>
+            }
+          >
+            <Outlet />
+          </Suspense>
         </main>
       </div>
     </div>

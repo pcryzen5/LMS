@@ -54,9 +54,14 @@ export async function listMyNotifications(req: Request, res: Response): Promise<
     ...(unreadOnly ? { isRead: false } : {}),
   };
 
-  const [total, unreadCount, notifications] = await Promise.all([
-    prisma.notification.count({ where }),
-    prisma.notification.count({ where: { tenantId, userId, isRead: false } }),
+  const [countRows, notifications] = await Promise.all([
+    prisma.$queryRaw<Array<{ total: number; unread_count: number }>>`
+      SELECT
+        count(*) FILTER (WHERE (${unreadOnly}::boolean = false OR "isRead" = false))::int AS total,
+        count(*) FILTER (WHERE "isRead" = false)::int AS unread_count
+      FROM notifications
+      WHERE "tenantId" = ${tenantId} AND "userId" = ${userId}
+    `,
     prisma.notification.findMany({
       where,
       orderBy: { createdAt: 'desc' },
@@ -64,6 +69,8 @@ export async function listMyNotifications(req: Request, res: Response): Promise<
       take: limit,
     }),
   ]);
+  const total = countRows[0]?.total ?? 0;
+  const unreadCount = countRows[0]?.unread_count ?? 0;
 
   return sendSuccess(res, {
     notifications,

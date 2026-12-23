@@ -1,4 +1,4 @@
-import { Tenant, TenantMembership, User } from '@prisma/client';
+import { Tenant, TenantMembership, TenantSettings, User } from '@prisma/client';
 
 /**
  * Bounded, short-TTL in-memory cache + single-flight deduplication
@@ -14,7 +14,9 @@ const MAX_CACHE_ENTRIES = 500;
 const SESSION_TTL_MS = 10_000;
 const TEACHER_SCOPE_TTL_MS = 10_000;
 
-export type CachedMembershipWithTenant = TenantMembership & { tenant: Tenant };
+export type CachedMembershipWithTenant = TenantMembership & {
+  tenant: Tenant & { settings?: TenantSettings | null };
+};
 
 export interface CachedSessionBundle {
   id: string;

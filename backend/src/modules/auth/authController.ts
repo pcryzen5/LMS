@@ -158,7 +158,11 @@ export async function login(req: Request, res: Response): Promise<Response> {
     include: {
       memberships: {
         where: { isActive: true },
-        include: { tenant: true },
+        include: {
+          tenant: {
+            include: { settings: true },
+          },
+        },
       },
     },
   });
@@ -215,22 +219,41 @@ export async function login(req: Request, res: Response): Promise<Response> {
     userAgent: req.headers['user-agent'],
   });
 
+  const activeMembership = defaultTenantId
+    ? user.memberships.find((m) => m.tenantId === defaultTenantId)
+    : undefined;
+  const activeTenant = activeMembership
+    ? {
+        id: activeMembership.tenant.id,
+        name: activeMembership.tenant.name,
+        slug: activeMembership.tenant.slug,
+        role: activeMembership.role,
+        gradeId: activeMembership.gradeId,
+        classNumber: activeMembership.classNumber,
+        division: activeMembership.division,
+        settings: activeMembership.tenant.settings ?? null,
+      }
+    : null;
+
   return sendSuccess(res, {
     user: {
       id: user.id,
       email: user.email,
       firstName: user.firstName,
       lastName: user.lastName,
+      avatarUrl: user.avatarUrl,
       isEmailVerified: user.isEmailVerified,
       isPlatformAdmin: user.isPlatformAdmin,
       mustChangePassword: user.mustChangePassword,
     },
     activeTenantId: defaultTenantId,
+    activeTenant,
     memberships: user.memberships.map((m) => ({
       tenantId: m.tenantId,
       tenantName: m.tenant.name,
       tenantSlug: m.tenant.slug,
       role: m.role,
+      joinedAt: m.createdAt,
     })),
     token: rawSessionToken,
     message: 'Signed in successfully',
@@ -269,27 +292,14 @@ export async function getCurrentUser(req: Request, res: Response): Promise<Respo
     throw AppError.unauthenticated();
   }
 
-  const user = await prisma.user.findUnique({
-    where: { id: req.user.id },
-    include: {
-      memberships: {
-        where: { isActive: true },
-        include: {
-          tenant: {
-            include: { settings: true },
-          },
-        },
-      },
-    },
-  });
-
-  if (!user) {
-    throw AppError.unauthenticated();
-  }
+  // Reuse the single-query/cached session bundle loaded by sessionMiddleware
+  // (avoids a duplicate DB round trip on every page load).
+  const user = req.user;
+  const memberships = req.prefetchedMemberships ?? [];
 
   let activeTenant = null;
   if (req.sessionRecord.activeTenantId) {
-    const activeMembership = user.memberships.find(
+    const activeMembership = memberships.find(
       (m) => m.tenantId === req.sessionRecord?.activeTenantId
     );
     if (activeMembership) {
@@ -301,7 +311,7 @@ export async function getCurrentUser(req: Request, res: Response): Promise<Respo
         gradeId: activeMembership.gradeId,
         classNumber: activeMembership.classNumber,
         division: activeMembership.division,
-        settings: activeMembership.tenant.settings,
+        settings: activeMembership.tenant.settings ?? null,
       };
     }
   }
@@ -318,7 +328,7 @@ export async function getCurrentUser(req: Request, res: Response): Promise<Respo
       mustChangePassword: user.mustChangePassword,
     },
     activeTenant,
-    memberships: user.memberships.map((m) => ({
+    memberships: memberships.map((m) => ({
       tenantId: m.tenantId,
       tenantName: m.tenant.name,
       tenantSlug: m.tenant.slug,
@@ -343,7 +353,11 @@ export async function switchTenant(req: Request, res: Response): Promise<Respons
         userId: req.user.id,
       },
     },
-    include: { tenant: true },
+    include: {
+      tenant: {
+        include: { settings: true },
+      },
+    },
   });
 
   if (!membership || !membership.isActive) {
@@ -379,6 +393,7 @@ export async function switchTenant(req: Request, res: Response): Promise<Respons
       gradeId: membership.gradeId,
       classNumber: membership.classNumber,
       division: membership.division,
+      settings: membership.tenant.settings ?? null,
     },
     message: `Switched active organization to ${membership.tenant.name}`,
   });

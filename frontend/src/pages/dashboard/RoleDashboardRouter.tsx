@@ -1,11 +1,25 @@
-import React from 'react';
+import React, { lazy } from 'react';
 import { useAuth } from '../../context/AuthContext';
-import { GuardianPortalPage } from '../portals/GuardianPortalPage';
-import { PlatformAdminPage } from '../portals/PlatformAdminPage';
-import { TeacherPortalPage } from '../portals/TeacherPortalPage';
-import { AdminDashboard } from './AdminDashboard';
-import { DashboardPage } from './DashboardPage';
-import { StudentDashboard } from './StudentDashboard';
+
+// Lazy-load each role's dashboard so users only download their active role's view
+const AdminDashboard = lazy(() =>
+  import('./AdminDashboard').then((m) => ({ default: m.AdminDashboard }))
+);
+const DashboardPage = lazy(() =>
+  import('./DashboardPage').then((m) => ({ default: m.DashboardPage }))
+);
+const StudentDashboard = lazy(() =>
+  import('./StudentDashboard').then((m) => ({ default: m.StudentDashboard }))
+);
+const TeacherPortalPage = lazy(() =>
+  import('../portals/TeacherPortalPage').then((m) => ({ default: m.TeacherPortalPage }))
+);
+const GuardianPortalPage = lazy(() =>
+  import('../portals/GuardianPortalPage').then((m) => ({ default: m.GuardianPortalPage }))
+);
+const PlatformAdminPage = lazy(() =>
+  import('../portals/PlatformAdminPage').then((m) => ({ default: m.PlatformAdminPage }))
+);
 
 export const RoleDashboardRouter: React.FC = () => {
   const { user, activeTenant } = useAuth();

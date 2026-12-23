@@ -3,20 +3,25 @@
  * ========================================================================== */
 
 @layer components {
-  /* Tier 0: Ambient luminous green-blue backdrop */
+  /* Tier 0: Ambient luminous green-blue backdrop (GPU-composited fixed layer to avoid scroll repaints) */
   .glass-canvas {
+    position: relative;
+    isolation: isolate;
     background-color: var(--color-canvas-base);
+  }
+
+  .glass-canvas::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
     background-image:
       radial-gradient(62% 52% at 8% 6%, rgba(13, 116, 214, 0.12) 0%, transparent 70%),
       radial-gradient(56% 52% at 92% 10%, rgba(20, 158, 92, 0.11) 0%, transparent 72%),
       radial-gradient(60% 56% at 52% 96%, rgba(18, 165, 163, 0.10) 0%, transparent 72%),
       linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0%, rgba(229, 242, 243, 0.45) 100%);
-  }
-
-  @media (min-width: 768px) {
-    .glass-canvas {
-      background-attachment: fixed;
-    }
+    transform: translateZ(0);
   }
 
   /* Tier 1: Standard Liquid Glass content card */
@@ -72,11 +77,10 @@
       var(--shadow-glass-lg);
   }
 
-  /* Tier 3: Subtle translucent controls (inputs, selects, glass buttons) */
+  /* Tier 3: Subtle translucent controls (inputs, selects, glass buttons)
+   * Intentionally skips per-control backdrop-filter to avoid creating dozens of GPU blur layers. */
   .glass-control {
-    background-color: rgba(255, 255, 255, 0.80);
-    -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(140%);
-    backdrop-filter: blur(var(--glass-blur-sm)) saturate(140%);
+    background-color: rgba(255, 255, 255, 0.86);
     border: 1px solid var(--glass-border-strong);
     box-shadow:
       inset 0 1px 0 rgba(255, 255, 255, 0.85),
@@ -88,13 +92,11 @@
   }
 
   .glass-control:hover {
-    background-color: rgba(255, 255, 255, 0.92);
+    background-color: rgba(255, 255, 255, 0.94);
   }
 
   .glass-pill {
     background: var(--gradient-brand-soft);
-    -webkit-backdrop-filter: blur(var(--glass-blur-sm)) saturate(150%);
-    backdrop-filter: blur(var(--glass-blur-sm)) saturate(150%);
     border: 1px solid rgba(18, 165, 163, 0.24);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.72);
   }
